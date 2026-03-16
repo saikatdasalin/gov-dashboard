@@ -1,0 +1,103 @@
+#root {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.app-main {
+  margin-left: 0;
+  transition: margin-left 300ms ease;
+}
+
+.ministry-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ministry-tabbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.ministry-tab-item {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.ministry-tab-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  margin: 0 1rem;
+  padding: 0.6rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: color 180ms ease;
+}
+
+.ministry-tab-trigger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.55rem;
+  height: 2px;
+  background-color: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+
+.ministry-tab-trigger:hover {
+  color: var(--color-text);
+}
+
+.ministry-tab-trigger.active {
+  color: var(--color-text);
+}
+
+.ministry-tab-trigger.active::after {
+  transform: scaleX(1);
+}
+
+.ministry-tab-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ministry-tab-separator {
+  width: 1px;
+  height: 1rem;
+  background-color: var(--color-border);
+  opacity: 0.9;
+}
+
+.chartinfo-tabbar {
+  overflow-x: visible;
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
+}
+
+@media (min-width: 1024px) {
+  .app-main {
+    margin-left: var(--sidebar-width, 256px);
+  }
+}

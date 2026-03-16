@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    /* Light mode colors */
+    --color-primary: #476eae;
+    --color-secondary: #48b3af;
+    --color-accent: #a7e399;
+    --color-highlight: #f6ff99;
+    --color-bg: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-alt: #f1f5f9;
+    --color-text: #1e293b;
+    --color-text-secondary: #64748b;
+    --color-border: #e2e8f0;
+    /* Light mode sidebar */
+    --color-sidebar-bg: rgba(255, 255, 255, 0.6);
+    --color-sidebar-text: #1e293b;
+    --color-sidebar-hover: rgba(71, 110, 174, 0.08);
+    --color-sidebar-active: rgba(71, 110, 174, 0.15);
+    --color-gradient-from: #476eae;
+    --color-gradient-via: #48b3af;
+    --color-gradient-to: #a7e399;
+    --color-card-gradient-from: rgba(71, 110, 174, 0.08);
+    --color-card-gradient-to: rgba(72, 179, 175, 0.08);
+  }
+
+  .dark {
+    --color-primary: #1dcd9f;
+    --color-secondary: #169976;
+    --color-accent: #1dcd9f;
+    --color-highlight: #169976;
+    --color-bg: #000000;
+    --color-surface: #222222;
+    --color-surface-alt: #1a1a1a;
+    --color-text: #e2e8f0;
+    --color-text-secondary: #94a3b8;
+    --color-border: #333333;
+    --color-sidebar-bg: #222222;
+    --color-sidebar-text: #e2e8f0;
+    --color-sidebar-hover: rgba(29, 205, 159, 0.15);
+    --color-sidebar-active: rgba(29, 205, 159, 0.25);
+    --color-gradient-from: #000000;
+    --color-gradient-via: #169976;
+    --color-gradient-to: #1dcd9f;
+    --color-card-gradient-from: rgba(29, 205, 159, 0.1);
+    --color-card-gradient-to: rgba(22, 153, 118, 0.1);
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+}
