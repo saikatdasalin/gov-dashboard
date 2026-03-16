@@ -4,7 +4,7 @@ import InformationTabContent from "../components/dashboard-tabs/InformationTabCo
 import HealthTabContent from "../components/dashboard-tabs/HealthTabContent";
 import BusinessTabContent from "../components/dashboard-tabs/BusinessTabContent";
 import MedicineTabContent from "../components/dashboard-tabs/MedicineTabContent";
-import BangladeshHighlightsTabContent from "../components/BangladeshHighlightsTabContent";
+import BangladeshHighlightsTabContent from "../components/dashboard-tabs/BangladeshHighlightsTabContent";
 import { scoreAgainstCandidates } from "../utils/searchMatch";
 import { useLanguage } from "../context/LanguageContext";
 
