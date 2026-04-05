@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FiArrowLeft, FiSave } from "react-icons/fi";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ChartDataEntryModeTabs from "../components/ChartDataEntryModeTabs";
@@ -110,8 +110,11 @@ export default function DataEntryUpdatePage() {
   const { isDark } = useTheme();
   const [form, setForm] = useState<FormState>(makeEmptyForm());
   const [chartBoxes, setChartBoxes] = useState<ChartBoxApiRow[]>([]);
+  const [existingCategories, setExistingCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const categoryWrapperRef = useRef<HTMLDivElement>(null);
 
   const idNumber = useMemo(() => Number(id), [id]);
 
@@ -183,6 +186,16 @@ export default function DataEntryUpdatePage() {
 
         const listData = (await listResponse.json()) as DataEntryApiRow[];
         const rows = Array.isArray(listData) ? listData : [];
+
+        const categories = Array.from(
+          new Set(
+            rows
+              .map((r) => r.category?.trim())
+              .filter((c): c is string => Boolean(c)),
+          ),
+        ).sort((a, b) => a.localeCompare(b));
+        setExistingCategories(categories);
+
         const found = rows.find((row) => row.id === idNumber);
         if (!found) {
           showAppToast({ message: "Data entry not found.", type: "error" });
@@ -226,6 +239,22 @@ export default function DataEntryUpdatePage() {
     load();
     return () => controller.abort();
   }, [backPath, idNumber, navigate, staticTabEnum, staticTabKey]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (categoryWrapperRef.current && !categoryWrapperRef.current.contains(e.target as Node)) {
+        setCategoryDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredCategories = useMemo(() => {
+    const query = form.category.trim().toLowerCase();
+    if (!query) return existingCategories;
+    return existingCategories.filter((cat) => cat.toLowerCase().includes(query));
+  }, [form.category, existingCategories]);
 
   const handleSubmit = async () => {
     if (
@@ -356,7 +385,7 @@ export default function DataEntryUpdatePage() {
             <>
               <div className="px-6 py-5 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
+                  <div ref={categoryWrapperRef} className="relative">
                     <label
                       className="block text-xs font-medium mb-1.5"
                       style={{ color: "var(--color-text-secondary)" }}
@@ -364,9 +393,12 @@ export default function DataEntryUpdatePage() {
                     <input
                       type="text"
                       value={form.category}
-                      onChange={(event) =>
-                        setForm((prev) => ({ ...prev, category: event.target.value }))
-                      }
+                      onChange={(event) => {
+                        setForm((prev) => ({ ...prev, category: event.target.value }));
+                        setCategoryDropdownOpen(true);
+                      }}
+                      onFocus={() => setCategoryDropdownOpen(true)}
+                      placeholder={t("Select or type a new category")}
                       className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
                       style={{
                         backgroundColor: "var(--color-surface-alt)",
@@ -374,6 +406,34 @@ export default function DataEntryUpdatePage() {
                         color: "var(--color-text)",
                       }}
                     />
+                    {categoryDropdownOpen && filteredCategories.length > 0 && (
+                      <div
+                        className="absolute z-10 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-xl border shadow-lg"
+                        style={{
+                          backgroundColor: "var(--color-surface)",
+                          borderColor: "var(--color-border)",
+                        }}
+                      >
+                        {filteredCategories.map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => {
+                              setForm((prev) => ({ ...prev, category: cat }));
+                              setCategoryDropdownOpen(false);
+                            }}
+                            className="w-full text-left px-3 py-2 text-sm hover:opacity-80"
+                            style={{
+                              color: "var(--color-text)",
+                              backgroundColor: form.category === cat ? "var(--color-surface-alt)" : "transparent",
+                              borderBottom: "1px solid var(--color-border)",
+                            }}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div>

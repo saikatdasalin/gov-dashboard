@@ -30,7 +30,6 @@ const CHART_TYPE_LABELS: Record<string, string> = {
   composed: "Composed Chart",
   treemap: "Treemap",
   cumulative: "Cumulative Line",
-  table: "Table",
 };
 
 type PageSizeOption = "10" | "30" | "50" | "all";
@@ -66,7 +65,6 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeOption>("10");
-
   const tabEnum = useMemo(() => TAB_ENUM_BY_TAB[tab], [tab]);
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredRows = useMemo(() => {

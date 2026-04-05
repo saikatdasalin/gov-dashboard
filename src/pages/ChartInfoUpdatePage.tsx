@@ -37,7 +37,6 @@ const CHART_TYPE_OPTIONS = [
   { value: "composed", label: "Composed Chart" },
   { value: "treemap", label: "Treemap" },
   { value: "cumulative", label: "Cumulative Line" },
-  { value: "table", label: "Table" },
 ];
 
 const TAB_ENUMS = ["INFORMATION", "HEALTH", "BUSINESS", "MEDICINE"] as const;
@@ -283,6 +282,28 @@ export default function ChartInfoUpdatePage() {
             <>
               <div className="px-6 py-5 space-y-4">
                 <div>
+                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Chart Type")}</label>
+                  <select
+                    value={form.chartType}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, chartType: e.target.value }))
+                    }
+                    className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
+                    style={{
+                      backgroundColor: "var(--color-surface-alt)",
+                      borderColor: "var(--color-border)",
+                      color: "var(--color-text)",
+                    }}
+                  >
+                    {CHART_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {t(opt.label)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
                   <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Title")}</label>
                   <input
                     type="text"
@@ -352,27 +373,6 @@ export default function ChartInfoUpdatePage() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Chart Type")}</label>
-                  <select
-                    value={form.chartType}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, chartType: e.target.value }))
-                    }
-                    className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
-                    style={{
-                      backgroundColor: "var(--color-surface-alt)",
-                      borderColor: "var(--color-border)",
-                      color: "var(--color-text)",
-                    }}
-                  >
-                    {CHART_TYPE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {t(opt.label)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </div>
 
               <div

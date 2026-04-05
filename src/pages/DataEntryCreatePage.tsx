@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FiArrowLeft, FiSave } from "react-icons/fi";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ChartDataEntryModeTabs from "../components/ChartDataEntryModeTabs";
@@ -56,6 +56,14 @@ const POST_PATH_BY_TAB: Record<DatasetTabKey, string> = {
   highlights: "/bangladesh_highlights/create",
 };
 
+const GET_PATH_BY_TAB: Record<DatasetTabKey, string> = {
+  information: "/information_broadcasting/getAll",
+  health: "/health_ministry/getAll",
+  business: "/business_ministry/getAll",
+  medicine: "/medicine_ministry/getAll",
+  highlights: "/bangladesh_highlights/getAll",
+};
+
 const TAB_LABEL_BY_TAB: Record<DatasetTabKey, string> = {
   information: "Information & Broadcasting",
   health: "Health Information",
@@ -108,14 +116,17 @@ export default function DataEntryCreatePage() {
   const staticTabEnum = TAB_ENUM_BY_TAB[staticTabKey];
   const [form, setForm] = useState<FormState>(makeEmptyForm());
   const [chartBoxes, setChartBoxes] = useState<ChartBoxApiRow[]>([]);
+  const [existingCategories, setExistingCategories] = useState<string[]>([]);
   const [loadingBoxes, setLoadingBoxes] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const categoryWrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    const loadChartBoxes = async () => {
+    const loadInitialData = async () => {
       const baseUrl = import.meta.env.VITE_API_URL?.trim();
       if (!baseUrl) {
         setChartBoxes([]);
@@ -126,17 +137,23 @@ export default function DataEntryCreatePage() {
       setLoadingBoxes(true);
       setLoadError("");
       try {
-        const response = await fetch(
-          `${baseUrl.replace(/\/+$/, "")}/chart_box/getAllFilterByTab?tabEnums=${staticTabEnum}`,
-          { signal: controller.signal },
-        );
+        const [chartBoxResponse, dataEntryResponse] = await Promise.all([
+          fetch(
+            `${baseUrl.replace(/\/+$/, "")}/chart_box/getAllFilterByTab?tabEnums=${staticTabEnum}`,
+            { signal: controller.signal },
+          ),
+          fetch(
+            `${baseUrl.replace(/\/+$/, "")}${GET_PATH_BY_TAB[staticTabKey]}`,
+            { signal: controller.signal },
+          ),
+        ]);
 
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(errorText || `Request failed (${response.status})`);
+        if (!chartBoxResponse.ok) {
+          const errorText = await chartBoxResponse.text();
+          throw new Error(errorText || `Request failed (${chartBoxResponse.status})`);
         }
 
-        const data = (await response.json()) as ChartBoxApiRow[];
+        const data = (await chartBoxResponse.json()) as ChartBoxApiRow[];
         const nextRows = Array.isArray(data) ? data : [];
         setChartBoxes(nextRows);
         setForm((prev) => {
@@ -151,6 +168,18 @@ export default function DataEntryCreatePage() {
             chartBoxId: nextRows[0] ? String(nextRows[0].id) : "",
           };
         });
+
+        if (dataEntryResponse.ok) {
+          const entries = (await dataEntryResponse.json()) as { category?: string }[];
+          const categories = Array.from(
+            new Set(
+              (Array.isArray(entries) ? entries : [])
+                .map((e) => e.category?.trim())
+                .filter((c): c is string => Boolean(c)),
+            ),
+          ).sort((a, b) => a.localeCompare(b));
+          setExistingCategories(categories);
+        }
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         setChartBoxes([]);
@@ -162,9 +191,25 @@ export default function DataEntryCreatePage() {
       }
     };
 
-    loadChartBoxes();
+    loadInitialData();
     return () => controller.abort();
-  }, [staticTabEnum]);
+  }, [staticTabEnum, staticTabKey]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (categoryWrapperRef.current && !categoryWrapperRef.current.contains(e.target as Node)) {
+        setCategoryDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredCategories = useMemo(() => {
+    const query = form.category.trim().toLowerCase();
+    if (!query) return existingCategories;
+    return existingCategories.filter((cat) => cat.toLowerCase().includes(query));
+  }, [form.category, existingCategories]);
 
   const handleSubmit = async () => {
     if (
@@ -295,7 +340,7 @@ export default function DataEntryCreatePage() {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
+              <div ref={categoryWrapperRef} className="relative">
                 <label
                   className="block text-xs font-medium mb-1.5"
                   style={{ color: "var(--color-text-secondary)" }}
@@ -303,9 +348,12 @@ export default function DataEntryCreatePage() {
                 <input
                   type="text"
                   value={form.category}
-                  onChange={(event) =>
-                    setForm((prev) => ({ ...prev, category: event.target.value }))
-                  }
+                  onChange={(event) => {
+                    setForm((prev) => ({ ...prev, category: event.target.value }));
+                    setCategoryDropdownOpen(true);
+                  }}
+                  onFocus={() => setCategoryDropdownOpen(true)}
+                  placeholder={t("Select or type a new category")}
                   className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
                   style={{
                     backgroundColor: "var(--color-surface-alt)",
@@ -313,6 +361,34 @@ export default function DataEntryCreatePage() {
                     color: "var(--color-text)",
                   }}
                 />
+                {categoryDropdownOpen && filteredCategories.length > 0 && (
+                  <div
+                    className="absolute z-10 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-xl border shadow-lg"
+                    style={{
+                      backgroundColor: "var(--color-surface)",
+                      borderColor: "var(--color-border)",
+                    }}
+                  >
+                    {filteredCategories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          setForm((prev) => ({ ...prev, category: cat }));
+                          setCategoryDropdownOpen(false);
+                        }}
+                        className="w-full text-left px-3 py-2 text-sm hover:opacity-80"
+                        style={{
+                          color: "var(--color-text)",
+                          backgroundColor: form.category === cat ? "var(--color-surface-alt)" : "transparent",
+                          borderBottom: "1px solid var(--color-border)",
+                        }}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>
