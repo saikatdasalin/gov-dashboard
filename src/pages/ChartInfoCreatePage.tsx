@@ -13,7 +13,22 @@ interface FormState {
   subTitle: string;
   note: string;
   dataSource: string;
+  chartType: string;
 }
+
+const CHART_TYPE_OPTIONS = [
+  { value: "bar", label: "Bar Chart" },
+  { value: "line", label: "Line Chart" },
+  { value: "pie", label: "Pie Chart" },
+  { value: "donut", label: "Donut Chart" },
+  { value: "area", label: "Area Chart" },
+  { value: "heatmap", label: "Heat Map" },
+  { value: "radar", label: "Radar Chart" },
+  { value: "composed", label: "Composed Chart" },
+  { value: "treemap", label: "Treemap" },
+  { value: "cumulative", label: "Cumulative Line" },
+  { value: "table", label: "Table" },
+];
 
 type DatasetTabKey = MinistryTab | "highlights";
 type ChartTabEnum =
@@ -62,6 +77,7 @@ const makeEmptyForm = (): FormState => ({
   subTitle: "",
   note: "",
   dataSource: "",
+  chartType: "bar",
 });
 
 export default function ChartInfoCreatePage() {
@@ -126,6 +142,7 @@ export default function ChartInfoCreatePage() {
             note: form.note.trim(),
             dataSource: form.dataSource.trim(),
             tabEnums: staticTabEnum,
+            chartType: form.chartType,
           }),
         },
       );
@@ -258,6 +275,28 @@ export default function ChartInfoCreatePage() {
                   color: "var(--color-text)",
                 }}
               />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Chart Type")}</label>
+              <select
+                value={form.chartType}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, chartType: e.target.value }))
+                }
+                className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
+                style={{
+                  backgroundColor: "var(--color-surface-alt)",
+                  borderColor: "var(--color-border)",
+                  color: "var(--color-text)",
+                }}
+              >
+                {CHART_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {t(opt.label)}
+                  </option>
+                ))}
+              </select>
             </div>
 
           </div>

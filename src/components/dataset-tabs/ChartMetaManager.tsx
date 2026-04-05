@@ -16,7 +16,22 @@ interface ChartBoxApiRow {
   dataSource: string;
   updatedDate: string;
   tabEnums: string;
+  chartType?: string;
 }
+
+const CHART_TYPE_LABELS: Record<string, string> = {
+  bar: "Bar Chart",
+  line: "Line Chart",
+  pie: "Pie Chart",
+  donut: "Donut Chart",
+  area: "Area Chart",
+  heatmap: "Heat Map",
+  radar: "Radar Chart",
+  composed: "Composed Chart",
+  treemap: "Treemap",
+  cumulative: "Cumulative Line",
+  table: "Table",
+};
 
 type PageSizeOption = "10" | "30" | "50" | "all";
 
@@ -223,6 +238,12 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
                 className="text-left py-2.5 px-3"
                 style={{ color: "var(--color-text-secondary)" }}
               >
+                {t("Chart Type")}
+              </th>
+              <th
+                className="text-left py-2.5 px-3"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
                 {t("Updated Date")}
               </th>
               <th
@@ -274,6 +295,12 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
                     className="py-2.5 px-3"
                     style={{ color: "var(--color-text)" }}
                   >
+                    {row.chartType ? (CHART_TYPE_LABELS[row.chartType] || row.chartType) : "-"}
+                  </td>
+                  <td
+                    className="py-2.5 px-3"
+                    style={{ color: "var(--color-text)" }}
+                  >
                     {formatUpdatedDate(row.updatedDate)}
                   </td>
                   <td className="py-2.5 px-3">
@@ -301,7 +328,7 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
             {!loading && rows.length === 0 && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="py-4 px-3 text-center"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
@@ -312,7 +339,7 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
             {!loading && rows.length > 0 && filteredRows.length === 0 && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="py-4 px-3 text-center"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
@@ -323,7 +350,7 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
             {loading && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="py-4 px-3 text-center"
                   style={{ color: "var(--color-text-secondary)" }}
                 >

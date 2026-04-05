@@ -52,6 +52,7 @@ export type ApiChartInfo = {
   note: string;
   dataSource: string;
   tabEnums: string;
+  chartType?: string;
 };
 
 export type ApiChartPayload = {
@@ -131,6 +132,12 @@ export function resolveChartStyle(
   chart: ApiChartPayload,
   indexInCategory: number,
 ): ChartStyleType {
+  // Prioritize explicit chartType from API if available
+  const apiChartType = safeLower(chart.chartBoxInfo?.chartType);
+  if (apiChartType && CHART_STYLES.includes(apiChartType as ChartStyleType)) {
+    return apiChartType as ChartStyleType;
+  }
+
   const titleBased = getChartStyle(
     chart.title || chart.chartBoxInfo?.title,
   );

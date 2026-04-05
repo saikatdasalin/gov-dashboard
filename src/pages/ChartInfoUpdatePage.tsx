@@ -13,6 +13,7 @@ interface FormState {
   subTitle: string;
   note: string;
   dataSource: string;
+  chartType: string;
 }
 
 interface ChartBoxApiRow {
@@ -22,7 +23,22 @@ interface ChartBoxApiRow {
   note: string;
   dataSource: string;
   tabEnums: string;
+  chartType?: string;
 }
+
+const CHART_TYPE_OPTIONS = [
+  { value: "bar", label: "Bar Chart" },
+  { value: "line", label: "Line Chart" },
+  { value: "pie", label: "Pie Chart" },
+  { value: "donut", label: "Donut Chart" },
+  { value: "area", label: "Area Chart" },
+  { value: "heatmap", label: "Heat Map" },
+  { value: "radar", label: "Radar Chart" },
+  { value: "composed", label: "Composed Chart" },
+  { value: "treemap", label: "Treemap" },
+  { value: "cumulative", label: "Cumulative Line" },
+  { value: "table", label: "Table" },
+];
 
 const TAB_ENUMS = ["INFORMATION", "HEALTH", "BUSINESS", "MEDICINE"] as const;
 type ChartTabEnum =
@@ -43,6 +59,7 @@ const makeEmptyForm = (): FormState => ({
   subTitle: "",
   note: "",
   dataSource: "",
+  chartType: "bar",
 });
 
 const isDatasetTabKey = (value: string): value is DatasetTabKey =>
@@ -137,6 +154,7 @@ export default function ChartInfoUpdatePage() {
           subTitle: row.subTitle || "",
           note: row.note || "",
           dataSource: row.dataSource || "",
+          chartType: row.chartType || "bar",
         });
 
         const resolvedEnum =
@@ -193,6 +211,7 @@ export default function ChartInfoUpdatePage() {
             note: form.note.trim(),
             dataSource: form.dataSource.trim(),
             tabEnums: staticTabEnum,
+            chartType: form.chartType,
           }),
         },
       );
@@ -331,6 +350,28 @@ export default function ChartInfoUpdatePage() {
                       color: "var(--color-text)",
                     }}
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Chart Type")}</label>
+                  <select
+                    value={form.chartType}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, chartType: e.target.value }))
+                    }
+                    className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
+                    style={{
+                      backgroundColor: "var(--color-surface-alt)",
+                      borderColor: "var(--color-border)",
+                      color: "var(--color-text)",
+                    }}
+                  >
+                    {CHART_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {t(opt.label)}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
