@@ -68,7 +68,8 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
   const totalPages = Math.max(1, Math.ceil(totalRows / effectivePageSize));
   const pageStartIndex = (page - 1) * effectivePageSize;
   const pagedRows = useMemo(
-    () => filteredRows.slice(pageStartIndex, pageStartIndex + effectivePageSize),
+    () =>
+      filteredRows.slice(pageStartIndex, pageStartIndex + effectivePageSize),
     [filteredRows, pageStartIndex, effectivePageSize],
   );
   const pageFrom = totalRows === 0 ? 0 : pageStartIndex + 1;
@@ -80,7 +81,8 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
       setError("");
       try {
         const baseUrl =
-          import.meta.env.VITE_API_URL?.trim() || "http://172.30.48.42:8080/api";
+          import.meta.env.VITE_API_URL?.trim() ||
+          "http://103.147.56.152:8080/govtDashboard/api";
         const response = await fetch(
           `${baseUrl.replace(/\/+$/, "")}/chart_box/getAllFilterByTab?tabEnums=${tabEnum}`,
           controller ? { signal: controller.signal } : undefined,
@@ -95,7 +97,9 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
         setRows(Array.isArray(data) ? data : []);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setError(err instanceof Error ? err.message : "Failed to load chart info.");
+        setError(
+          err instanceof Error ? err.message : "Failed to load chart info.",
+        );
       } finally {
         setLoading(false);
       }
@@ -161,12 +165,16 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
         <button
           type="button"
           onClick={() =>
-            navigate(`/dataset/chart-info/create?tab=${tab}&tabEnums=${tabEnum}&view=meta`)
+            navigate(
+              `/dataset/chart-info/create?tab=${tab}&tabEnums=${tabEnum}&view=meta`,
+            )
           }
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
           style={{ backgroundColor: "var(--color-primary)" }}
         >
-          <FiPlus size={14} />{t("Add Chart Info")}</button>
+          <FiPlus size={14} />
+          {t("Add Chart Info")}
+        </button>
       </div>
 
       {error && (
@@ -190,19 +198,27 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
               <th
                 className="text-left py-2.5 px-3"
                 style={{ color: "var(--color-text-secondary)" }}
-              >{t("Title")}</th>
+              >
+                {t("Title")}
+              </th>
               <th
                 className="text-left py-2.5 px-3"
                 style={{ color: "var(--color-text-secondary)" }}
-              >{t("Subtitle")}</th>
+              >
+                {t("Subtitle")}
+              </th>
               <th
                 className="text-left py-2.5 px-3"
                 style={{ color: "var(--color-text-secondary)" }}
-              >{t("Note")}</th>
+              >
+                {t("Note")}
+              </th>
               <th
                 className="text-left py-2.5 px-3"
                 style={{ color: "var(--color-text-secondary)" }}
-              >{t("Data Source")}</th>
+              >
+                {t("Data Source")}
+              </th>
               <th
                 className="text-left py-2.5 px-3"
                 style={{ color: "var(--color-text-secondary)" }}
@@ -230,7 +246,10 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
                         : "var(--color-surface-alt)",
                   }}
                 >
-                  <td className="py-2.5 px-3" style={{ color: "var(--color-text)" }}>
+                  <td
+                    className="py-2.5 px-3"
+                    style={{ color: "var(--color-text)" }}
+                  >
                     {row.title || "-"}
                   </td>
                   <td
@@ -245,10 +264,16 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
                   >
                     {row.note || "-"}
                   </td>
-                  <td className="py-2.5 px-3" style={{ color: "var(--color-text)" }}>
+                  <td
+                    className="py-2.5 px-3"
+                    style={{ color: "var(--color-text)" }}
+                  >
                     {row.dataSource || "-"}
                   </td>
-                  <td className="py-2.5 px-3" style={{ color: "var(--color-text)" }}>
+                  <td
+                    className="py-2.5 px-3"
+                    style={{ color: "var(--color-text)" }}
+                  >
                     {formatUpdatedDate(row.updatedDate)}
                   </td>
                   <td className="py-2.5 px-3">
@@ -312,13 +337,18 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
 
       {!loading && totalRows > 0 && (
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
+          <p
+            className="text-xs"
+            style={{ color: "var(--color-text-secondary)" }}
+          >
             {t("Showing")} {pageFrom}-{pageTo} {t("of")} {totalRows}
           </p>
           <div className="flex items-center gap-2">
             <select
               value={pageSize}
-              onChange={(event) => setPageSize(event.target.value as PageSizeOption)}
+              onChange={(event) =>
+                setPageSize(event.target.value as PageSizeOption)
+              }
               className="px-2.5 py-1.5 rounded-lg border text-xs"
               style={{
                 borderColor: "var(--color-border)",
@@ -345,7 +375,10 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
             >
               {t("Previous")}
             </button>
-            <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
+            <span
+              className="text-xs"
+              style={{ color: "var(--color-text-secondary)" }}
+            >
               {t("Page")} {page} {t("of")} {totalPages}
             </span>
             <button

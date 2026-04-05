@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   FiAlertCircle,
@@ -30,10 +30,19 @@ import {
 import KPICard from "../KPICard";
 import ChartBoxMetaPanel from "../ChartBoxMetaPanel";
 import { useTheme } from "../../context/ThemeContext";
-import { useLanguage } from "../../context/LanguageContext";
 import { downloadRowsAsCSV } from "../../utils/download";
 import { matchesSearch } from "../../utils/searchMatch";
 import type { MinistryTab } from "../../types";
+import {
+  type ApiCategoryPayload,
+  renderApiChart as renderApiChartShared,
+  resolveChartStyle,
+  shouldShowCategory,
+  getNumericChartRows,
+  ApiDataTable,
+} from "../../utils/apiChartHelpers";
+
+console.log(import.meta.env.VITE_API_URL);
 
 type ChartFilter =
   | "all"
@@ -182,7 +191,6 @@ function SectionHeader({
   onModeChange: (id: SectionId, mode: ViewMode) => void;
   onDownloadCsv: (id: SectionId) => void;
 }) {
-  const { t } = useLanguage();
   return (
     <div className="mb-4">
       <div className="space-y-1">
@@ -190,13 +198,13 @@ function SectionHeader({
           className="text-base md:text-lg font-semibold tracking-tight"
           style={{ color: "var(--color-text)" }}
         >
-          {t(title)}
+          {title}
         </h3>
         <p
           className="text-sm leading-5"
           style={{ color: "var(--color-text-secondary)" }}
         >
-          {t(subtitle)}
+          {subtitle}
         </p>
       </div>
       <div className="flex items-center mt-2 gap-2">
@@ -217,8 +225,8 @@ function SectionHeader({
             borderRadius: mode === "chart" ? "12px" : "8px",
             padding: mode === "chart" ? "0.75rem" : "0.6rem",
           }}
-          title={t("Show chart")}
-          aria-label={t("Show chart")}
+          title="Show chart"
+          aria-label="Show chart"
         >
           <FiTrendingUp size={18} />
         </button>
@@ -239,8 +247,8 @@ function SectionHeader({
             borderRadius: mode === "table" ? "12px" : "8px",
             padding: mode === "table" ? "0.75rem" : "0.6rem",
           }}
-          title={t("Show table")}
-          aria-label={t("Show table")}
+          title="Show table"
+          aria-label="Show table"
         >
           <FiTable size={18} />
         </button>
@@ -254,8 +262,8 @@ function SectionHeader({
             borderRadius: "8px",
             padding: "0.6rem",
           }}
-          title={t("Download CSV")}
-          aria-label={t("Download CSV")}
+          title="Download CSV"
+          aria-label="Download CSV"
         >
           <FiDownload size={18} />
         </button>
@@ -264,9 +272,14 @@ function SectionHeader({
   );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({ title, children }: { title?: string; children: ReactNode }) {
+  const safeTitle = title || "Chart";
   return (
-    <ChartBoxMetaPanel tab={TAB_ID} panelId={title} defaultTitle={title}>
+    <ChartBoxMetaPanel
+      tab={TAB_ID}
+      panelId={safeTitle}
+      defaultTitle={safeTitle}
+    >
       {children}
     </ChartBoxMetaPanel>
   );
@@ -281,7 +294,6 @@ function DataTable<T>({
   rows: T[];
   rowKey: (row: T, index: number) => string;
 }) {
-  const { t } = useLanguage();
   return (
     <div
       className="overflow-x-auto rounded-xl border"
@@ -297,7 +309,7 @@ function DataTable<T>({
           >
             {columns.map((column) => (
               <th
-                key={t(column.header)}
+                key={column.header}
                 className={`py-2.5 px-3 font-semibold ${column.align === "right" ? "text-right" : "text-left"}`}
                 style={{ color: "var(--color-text-secondary)" }}
               >
@@ -342,6 +354,7 @@ function alertStatusStyles(status: "High" | "Medium" | "Low", isDark: boolean) {
   if (status === "Medium") return { bg: `${baseBg}0.24)`, text: baseText };
   return { bg: `${baseBg}0.16)`, text: baseText };
 }
+
 
 function WorkforceTreemapCell({
   isDark,
@@ -422,6 +435,10 @@ export default function HealthTabContent({
 }) {
   const { isDark } = useTheme();
 
+  const [apiCategories, setApiCategories] = useState<ApiCategoryPayload[]>([]);
+  const [apiLoading, setApiLoading] = useState(true);
+  const [apiError, setApiError] = useState<string | null>(null);
+
   const {
     kpiData,
     dailyPatients,
@@ -440,6 +457,42 @@ export default function HealthTabContent({
   const [viewBySection, setViewBySection] = useState<
     Partial<Record<SectionId, ViewMode>>
   >({});
+
+  useEffect(() => {
+    let ignore = false;
+    const fetchChartData = async () => {
+      setApiLoading(true);
+      setApiError(null);
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/health_ministry/chartData`,
+          { cache: "no-store" },
+        );
+        if (!response.ok) {
+          throw new Error(`API error ${response.status}`);
+        }
+        const payload = (await response.json()) as ApiCategoryPayload[];
+        if (!ignore) {
+          setApiCategories(payload || []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setApiError(
+            err instanceof Error ? err.message : "Unable to load chart data",
+          );
+          setApiCategories([]);
+        }
+      } finally {
+        if (!ignore) {
+          setApiLoading(false);
+        }
+      }
+    };
+    void fetchChartData();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const textColor = isDark ? "#E2E8F0" : "#1E293B";
   const gridColor = isDark ? "#333333" : "#E2E8F0";
@@ -497,7 +550,9 @@ export default function HealthTabContent({
     fill: pieColors[idx % pieColors.length],
   }));
 
-  const showSection = (_types: ChartFilter[]) => true;
+  const showSection = (types: ChartFilter[]) => {
+    return types.includes("kpi");
+  };
   const matchesSection = (id: SectionId) => {
     if (!normalizedSectionSearch) return true;
     const isTabLevelQuery = matchesSearch(
@@ -537,7 +592,6 @@ export default function HealthTabContent({
 
   return (
     <div className="space-y-6">
-
       {matchesSection("overview") && showSection(["kpi"]) && (
         <section>
           <SectionHeader
@@ -583,6 +637,178 @@ export default function HealthTabContent({
           )}
         </section>
       )}
+
+      {apiLoading && (
+        <div
+          className="rounded-xl border p-4"
+          style={{
+            borderColor: "var(--color-border)",
+            backgroundColor: "var(--color-surface-alt)",
+          }}
+        >
+          <p style={{ color: "var(--color-text)" }}>
+            Loading health ministry chart data from API...
+          </p>
+        </div>
+      )}
+
+      {apiError && (
+        <div
+          className="rounded-xl border border-red-300 p-4"
+          style={{
+            backgroundColor: "rgba(248,113,113,0.08)",
+            borderColor: "rgba(248,113,113,0.35)",
+          }}
+        >
+          <p style={{ color: "#DC2626" }}>
+            Unable to load API charts: {apiError}
+          </p>
+        </div>
+      )}
+
+      {!apiLoading && !apiError && apiCategories.length === 0 && (
+        <div
+          className="rounded-xl border p-4"
+          style={{
+            borderColor: "var(--color-border)",
+            backgroundColor: "var(--color-surface-alt)",
+          }}
+        >
+          <p style={{ color: "var(--color-text)" }}>
+            No health ministry chart categories available from API yet.
+          </p>
+        </div>
+      )}
+
+      {!apiLoading &&
+        !apiError &&
+        apiCategories
+          .filter((cat) => shouldShowCategory(normalizedSectionSearch, cat))
+          .map((category) => {
+            const catKey = category.category || "api-category";
+            const catViewKey = `api-${catKey}` as SectionId;
+            const catMode = viewBySection[catViewKey] ?? "chart";
+            return (
+            <section key={catKey}>
+              <div className="mb-4">
+                <div
+                  className="rounded-xl border p-3"
+                  style={{
+                    borderColor: "var(--color-border)",
+                    backgroundColor: "var(--color-surface-alt)",
+                  }}
+                >
+                  <h3
+                    className="text-base font-semibold tracking-tight"
+                    style={{ color: "var(--color-text)" }}
+                  >
+                    {category.category}
+                  </h3>
+                </div>
+                <div className="flex items-center mt-2 gap-2">
+                  <button
+                    onClick={() => setSectionMode(catViewKey, "chart")}
+                    className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150"
+                    style={{
+                      backgroundColor: catMode === "chart" ? "rgba(148,163,184,0.24)" : "var(--color-surface-alt)",
+                      color: "var(--color-text)",
+                      borderColor: catMode === "chart" ? "rgba(100,116,139,0.45)" : "var(--color-border)",
+                      boxShadow: catMode === "chart" ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
+                      borderRadius: catMode === "chart" ? "12px" : "8px",
+                      padding: catMode === "chart" ? "0.75rem" : "0.6rem",
+                    }}
+                    title="Show chart" aria-label="Show chart"
+                  ><FiTrendingUp size={18} /></button>
+                  <button
+                    onClick={() => setSectionMode(catViewKey, "table")}
+                    className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150"
+                    style={{
+                      backgroundColor: catMode === "table" ? "rgba(148,163,184,0.24)" : "var(--color-surface-alt)",
+                      color: "var(--color-text)",
+                      borderColor: catMode === "table" ? "rgba(100,116,139,0.45)" : "var(--color-border)",
+                      boxShadow: catMode === "table" ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
+                      borderRadius: catMode === "table" ? "12px" : "8px",
+                      padding: catMode === "table" ? "0.75rem" : "0.6rem",
+                    }}
+                    title="Show table" aria-label="Show table"
+                  ><FiTable size={18} /></button>
+                  <button
+                    onClick={() => {
+                      const allRows = category.charts.flatMap((c) => getNumericChartRows(c.data || []));
+                      downloadRowsAsCSV(allRows, `health-${catKey}`);
+                    }}
+                    className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150"
+                    style={{
+                      backgroundColor: "var(--color-surface-alt)",
+                      color: "var(--color-text)",
+                      borderColor: "var(--color-border)",
+                      borderRadius: "8px",
+                      padding: "0.6rem",
+                    }}
+                    title="Download CSV" aria-label="Download CSV"
+                  ><FiDownload size={18} /></button>
+                </div>
+              </div>
+              {catMode === "chart" ? (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                {category.charts.map((chart, chartIdx) => {
+                  const chartTitle = chart.title || chart.chartBoxInfo?.title || `Chart ${chartIdx + 1}`;
+                  const chartStyle = resolveChartStyle(chart, chartIdx);
+                  return (
+                  <Panel
+                    key={`${catKey}-${chartTitle}`}
+                    title={chartTitle}
+                  >
+                    <div
+                      className="mb-2 text-xs"
+                      style={{ color: "var(--color-text-secondary)" }}
+                    >
+                      <div>
+                        <strong>Source:</strong>{" "}
+                        {chart.chartBoxInfo?.dataSource || "Unknown"}
+                      </div>
+                      <div>
+                        <strong>Note:</strong>{" "}
+                        {chart.chartBoxInfo?.note || "N/A"}
+                      </div>
+                      <div>
+                        <strong>Date:</strong>{" "}
+                        {new Date(
+                          chart.chartBoxInfo?.createdDate ||
+                            chart.chartBoxInfo?.updatedDate ||
+                            Date.now(),
+                        ).toLocaleString()}
+                      </div>
+                    </div>
+                    {renderApiChartShared(
+                      chart,
+                      chartStyle,
+                      tabColor,
+                      tabColorAlt,
+                      tabColorMuted,
+                      textColor,
+                      gridColor,
+                      tooltipStyle,
+                    )}
+                  </Panel>
+                  );
+                })}
+              </div>
+              ) : (
+              <div className="space-y-4">
+                {category.charts.map((chart, chartIdx) => {
+                  const chartTitle = chart.title || chart.chartBoxInfo?.title || `Chart ${chartIdx + 1}`;
+                  return (
+                    <Panel key={`${catKey}-table-${chartTitle}`} title={`${chartTitle} (Table)`}>
+                      <ApiDataTable rows={getNumericChartRows(chart.data || [])} />
+                    </Panel>
+                  );
+                })}
+              </div>
+              )}
+            </section>
+            );
+          })}
 
       {matchesSection("dailyPatients") && showSection(["line"]) && (
         <section>
@@ -1505,4 +1731,3 @@ export default function HealthTabContent({
     </div>
   );
 }
-
