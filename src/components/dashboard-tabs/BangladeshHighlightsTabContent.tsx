@@ -16,6 +16,7 @@ type HighlightsContext = "dashboard" | "dataset";
 
 interface BangladeshHighlightsTabContentProps {
   context: HighlightsContext;
+  sectionSearch?: string;
 }
 
 type ViewMode = "chart" | "table";
@@ -38,6 +39,7 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
 
 export default function BangladeshHighlightsTabContent({
   context,
+  sectionSearch = "",
 }: BangladeshHighlightsTabContentProps) {
   const navigate = useNavigate();
   const { isDark } = useTheme();
@@ -129,7 +131,7 @@ export default function BangladeshHighlightsTabContent({
       {!apiLoading &&
         !apiError &&
         apiCategories
-          .filter((cat) => shouldShowCategory("", cat))
+          .filter((cat) => shouldShowCategory(sectionSearch.trim().toLowerCase(), cat))
           .map((category, catIndex) => {
             const catKey = category.category || "api-category";
             const catMode = viewByCategory[catKey] ?? "chart";

@@ -97,13 +97,21 @@ const TAB_SEARCH_KEYWORDS: Record<DashboardTopTab, string[]> = {
 
 export default function DashboardPage({
   topicSearch = "",
+  forceTab,
 }: {
   topicSearch?: string;
+  forceTab?: DashboardTopTab;
 }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<DashboardTopTab>("information");
 
   useEffect(() => {
+    // When a category is selected from search, forceTab locks the tab
+    if (forceTab) {
+      if (forceTab !== activeTab) setActiveTab(forceTab);
+      return;
+    }
+
     const query = topicSearch.trim();
     if (!query) return;
 
@@ -122,7 +130,7 @@ export default function DashboardPage({
     if (targetTab !== activeTab) {
       setActiveTab(targetTab);
     }
-  }, [topicSearch, activeTab]);
+  }, [topicSearch, activeTab, forceTab]);
 
   const handleTabClick = (tabId: DashboardTopTab) => {
     setActiveTab(tabId);
@@ -160,7 +168,7 @@ export default function DashboardPage({
         <MedicineTabContent sectionSearch={topicSearch} />
       )}
       {activeTab === "highlights" && (
-        <BangladeshHighlightsTabContent context="dashboard" />
+        <BangladeshHighlightsTabContent context="dashboard" sectionSearch={topicSearch} />
       )}
     </div>
   );
