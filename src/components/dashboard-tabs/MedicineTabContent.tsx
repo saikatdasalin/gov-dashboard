@@ -101,14 +101,14 @@ export default function MedicineTabContent({
         !apiError &&
         apiCategories
           .filter((cat) => shouldShowCategory(normalizedSectionSearch, cat))
-          .map((category) => {
+          .map((category, catIndex) => {
             const catKey = category.category || "api-category";
             const catMode = viewByCategory[catKey] ?? "chart";
             return (
             <section key={catKey}>
               <div className="mb-4">
                 <div className="rounded-xl border p-3" style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-surface-alt)" }}>
-                  <h3 className="text-base font-semibold tracking-tight" style={{ color: "var(--color-text)" }}>{category.category}</h3>
+                  <h3 className="text-base font-semibold tracking-tight" style={{ color: "var(--color-text)" }}>{catIndex + 1}. {category.category}</h3>
                 </div>
                 <div className="flex items-center mt-2 gap-2">
                   <button onClick={() => setCatMode(catKey, "chart")} className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150" style={{ backgroundColor: catMode === "chart" ? "rgba(148,163,184,0.24)" : "var(--color-surface-alt)", color: "var(--color-text)", borderColor: catMode === "chart" ? "rgba(100,116,139,0.45)" : "var(--color-border)", boxShadow: catMode === "chart" ? "0 2px 8px rgba(0,0,0,0.08)" : "none", borderRadius: catMode === "chart" ? "12px" : "8px", padding: catMode === "chart" ? "0.75rem" : "0.6rem" }} title="Show chart" aria-label="Show chart"><FiTrendingUp size={18} /></button>
@@ -123,7 +123,7 @@ export default function MedicineTabContent({
                   const chartStyle = resolveChartStyle(chart, chartIdx);
                   return (
                   <Panel key={`${catKey}-${chartTitle}`} title={chartTitle} subtitle={chart.chartBoxInfo?.subTitle}>
-                    {renderApiChartShared(chart, chartStyle, tabColor, tabColorAlt, tabColorMuted, textColor, gridColor, tooltipStyle)}
+                    {renderApiChartShared(chart, chartStyle, tabColor, tabColorAlt, tabColorMuted, textColor, gridColor, tooltipStyle, isDark)}
                     <div className="mt-3 pt-3 border-t text-xs space-y-1" style={{ borderColor: "var(--color-border)", color: "var(--color-text-secondary)" }}>
                       <div><strong style={{ color: "var(--color-text)" }}>Source:</strong> {chart.chartBoxInfo?.dataSource || "Unknown"}</div>
                       <div><strong style={{ color: "var(--color-text)" }}>Note:</strong> {chart.chartBoxInfo?.note || "N/A"}</div>

@@ -115,6 +115,9 @@ export default function DataEntryUpdatePage() {
   const [submitting, setSubmitting] = useState(false);
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const categoryWrapperRef = useRef<HTMLDivElement>(null);
+  const [chartBoxDropdownOpen, setChartBoxDropdownOpen] = useState(false);
+  const [chartBoxSearch, setChartBoxSearch] = useState("");
+  const chartBoxWrapperRef = useRef<HTMLDivElement>(null);
 
   const idNumber = useMemo(() => Number(id), [id]);
 
@@ -245,6 +248,9 @@ export default function DataEntryUpdatePage() {
       if (categoryWrapperRef.current && !categoryWrapperRef.current.contains(e.target as Node)) {
         setCategoryDropdownOpen(false);
       }
+      if (chartBoxWrapperRef.current && !chartBoxWrapperRef.current.contains(e.target as Node)) {
+        setChartBoxDropdownOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -255,6 +261,20 @@ export default function DataEntryUpdatePage() {
     if (!query) return existingCategories;
     return existingCategories.filter((cat) => cat.toLowerCase().includes(query));
   }, [form.category, existingCategories]);
+
+  const filteredChartBoxes = useMemo(() => {
+    const query = chartBoxSearch.trim().toLowerCase();
+    if (!query) return chartBoxes;
+    return chartBoxes.filter((box) =>
+      (box.title || "").toLowerCase().includes(query),
+    );
+  }, [chartBoxSearch, chartBoxes]);
+
+  const selectedChartBoxLabel = useMemo(() => {
+    if (!form.chartBoxId) return "";
+    const found = chartBoxes.find((box) => String(box.id) === form.chartBoxId);
+    return found ? found.title || "Untitled Chart Box" : "";
+  }, [form.chartBoxId, chartBoxes]);
 
   const handleSubmit = async () => {
     if (
@@ -539,15 +559,26 @@ export default function DataEntryUpdatePage() {
                   </div>
                 </div>
 
-                <div>
+                <div ref={chartBoxWrapperRef} className="relative">
                   <label
                     className="block text-xs font-medium mb-1.5"
                     style={{ color: "var(--color-text-secondary)" }}
                   >{t("Chart Box")}</label>
-                  <select
-                    value={form.chartBoxId}
-                    onChange={(event) =>
-                      setForm((prev) => ({ ...prev, chartBoxId: event.target.value }))
+                  <input
+                    type="text"
+                    value={chartBoxDropdownOpen ? chartBoxSearch : selectedChartBoxLabel}
+                    onChange={(event) => {
+                      setChartBoxSearch(event.target.value);
+                      setChartBoxDropdownOpen(true);
+                    }}
+                    onFocus={() => {
+                      setChartBoxSearch("");
+                      setChartBoxDropdownOpen(true);
+                    }}
+                    placeholder={
+                      chartBoxes.length === 0
+                        ? t("No chart box available")
+                        : t("Search chart boxes...")
                     }
                     className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
                     style={{
@@ -556,17 +587,48 @@ export default function DataEntryUpdatePage() {
                       color: "var(--color-text)",
                     }}
                     disabled={chartBoxes.length === 0}
-                  >
-                    {chartBoxes.length === 0 ? (
-                      <option value="">No chart box available</option>
-                    ) : (
-                      chartBoxes.map((box) => (
-                        <option key={box.id} value={box.id}>
+                  />
+                  {chartBoxDropdownOpen && filteredChartBoxes.length > 0 && (
+                    <div
+                      className="absolute z-10 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-xl border shadow-lg"
+                      style={{
+                        backgroundColor: "var(--color-surface)",
+                        borderColor: "var(--color-border)",
+                      }}
+                    >
+                      {filteredChartBoxes.map((box) => (
+                        <button
+                          key={box.id}
+                          type="button"
+                          onClick={() => {
+                            setForm((prev) => ({ ...prev, chartBoxId: String(box.id) }));
+                            setChartBoxSearch("");
+                            setChartBoxDropdownOpen(false);
+                          }}
+                          className="w-full text-left px-3 py-2 text-sm hover:opacity-80"
+                          style={{
+                            color: "var(--color-text)",
+                            backgroundColor: form.chartBoxId === String(box.id) ? "var(--color-surface-alt)" : "transparent",
+                            borderBottom: "1px solid var(--color-border)",
+                          }}
+                        >
                           {box.title || t("Untitled Chart Box")}
-                        </option>
-                      ))
-                    )}
-                  </select>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {chartBoxDropdownOpen && filteredChartBoxes.length === 0 && chartBoxSearch.trim() && (
+                    <div
+                      className="absolute z-10 left-0 right-0 mt-1 rounded-xl border shadow-lg px-3 py-2 text-sm"
+                      style={{
+                        backgroundColor: "var(--color-surface)",
+                        borderColor: "var(--color-border)",
+                        color: "var(--color-text-secondary)",
+                      }}
+                    >
+                      {t("No matching chart box found")}
+                    </div>
+                  )}
                 </div>
               </div>
 

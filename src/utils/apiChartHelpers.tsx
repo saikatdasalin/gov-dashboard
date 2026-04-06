@@ -210,14 +210,23 @@ export function shouldShowCategory(query: string, category: ApiCategoryPayload) 
 /*  Colors                                                             */
 /* ------------------------------------------------------------------ */
 
-const PIE_PALETTE = ["#476EAE", "#5F80BA", "#355D99", "#7B97C5", "#A7B9D9", "#CFDAEC"];
-const TREEMAP_PALETTE = [
+const PIE_PALETTE_LIGHT = ["#476EAE", "#5F80BA", "#355D99", "#7B97C5", "#A7B9D9", "#CFDAEC"];
+const PIE_PALETTE_DARK = ["#1DCD9F", "#34D9AE", "#169976", "#7AF2D0", "#0F7F61", "#22B893"];
+const TREEMAP_PALETTE_LIGHT = [
   "#476EAE",
   "#5F80BA",
   "#355D99",
   "#7B97C5",
   "#A7B9D9",
   "#6C8DC2",
+];
+const TREEMAP_PALETTE_DARK = [
+  "#1DCD9F",
+  "#34D9AE",
+  "#169976",
+  "#7AF2D0",
+  "#0F7F61",
+  "#22B893",
 ];
 
 /* ------------------------------------------------------------------ */
@@ -233,9 +242,13 @@ export function renderApiChart(
   textColor: string,
   gridColor: string,
   tooltipStyle: Record<string, string>,
+  isDark = false,
 ): ReactNode {
   const data = getNumericChartRows(chart.data || []);
   const seriesKeys = data.length ? getSeriesKeys(data[0]) : [];
+  const PIE_PALETTE = isDark ? PIE_PALETTE_DARK : PIE_PALETTE_LIGHT;
+  const TREEMAP_PALETTE = isDark ? TREEMAP_PALETTE_DARK : TREEMAP_PALETTE_LIGHT;
+  const legendStyle = { color: textColor };
 
   if (!data.length) {
     return <p style={{ color: textColor }}>No chart data available yet.</p>;
@@ -250,13 +263,13 @@ export function renderApiChart(
     return (
       <ResponsiveContainer width="100%" height={280}>
         <PieChart>
-          <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={95} label>
+          <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={95} label={{ fill: textColor }}>
             {pieData.map((row, i) => (
               <Cell key={`${row.name}-${i}`} fill={PIE_PALETTE[i % PIE_PALETTE.length]} />
             ))}
           </Pie>
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
-          <Legend />
+          <Legend wrapperStyle={legendStyle} />
         </PieChart>
       </ResponsiveContainer>
     );
@@ -277,7 +290,7 @@ export function renderApiChart(
             nameKey="name"
             innerRadius={55}
             outerRadius={95}
-            label
+            label={{ fill: textColor }}
             paddingAngle={3}
           >
             {donutData.map((row, i) => (
@@ -285,7 +298,7 @@ export function renderApiChart(
             ))}
           </Pie>
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
-          <Legend />
+          <Legend wrapperStyle={legendStyle} />
         </PieChart>
       </ResponsiveContainer>
     );
@@ -321,7 +334,7 @@ export function renderApiChart(
               fillOpacity={0.2}
             />
           )}
-          <Legend />
+          <Legend wrapperStyle={legendStyle} />
         </RadarChart>
       </ResponsiveContainer>
     );
@@ -380,13 +393,15 @@ export function renderApiChart(
                 className="rounded-lg p-2 border"
                 style={{
                   borderColor: "var(--color-border)",
-                  backgroundColor: `rgba(71,110,174,${(0.2 + intensity * 0.6).toFixed(2)})`,
+                  backgroundColor: isDark
+                    ? `rgba(29,205,159,${(0.2 + intensity * 0.6).toFixed(2)})`
+                    : `rgba(71,110,174,${(0.2 + intensity * 0.6).toFixed(2)})`,
                 }}
               >
-                <div className="text-xs font-semibold" style={{ color: "#fff" }}>
+                <div className="text-xs font-semibold" style={{ color: intensity > 0.3 ? "#fff" : textColor }}>
                   {region}
                 </div>
-                <div className="text-sm font-bold" style={{ color: "#fff" }}>
+                <div className="text-sm font-bold" style={{ color: intensity > 0.3 ? "#fff" : textColor }}>
                   {val.toLocaleString()}
                 </div>
               </div>
@@ -408,7 +423,7 @@ export function renderApiChart(
           <XAxis dataKey="label" tick={{ fill: textColor, fontSize: 11 }} />
           <YAxis tick={{ fill: textColor, fontSize: 11 }} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
-          <Legend />
+          <Legend wrapperStyle={legendStyle} />
           <Bar dataKey={barKey} fill={tabColor} name={barKey} barSize={28} />
           <Line
             type="monotone"
@@ -443,7 +458,7 @@ export function renderApiChart(
               fillOpacity={0.15}
             />
           )}
-          <Legend />
+          <Legend wrapperStyle={legendStyle} />
         </AreaChart>
       </ResponsiveContainer>
     );
@@ -491,7 +506,7 @@ export function renderApiChart(
               strokeDasharray="5 3"
             />
           )}
-          <Legend />
+          <Legend wrapperStyle={legendStyle} />
         </LineChart>
       </ResponsiveContainer>
     );
@@ -506,7 +521,7 @@ export function renderApiChart(
         <XAxis dataKey="label" tick={{ fill: textColor, fontSize: 11 }} />
         <YAxis tick={{ fill: textColor, fontSize: 11 }} />
         <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
-        <Legend />
+        <Legend wrapperStyle={legendStyle} />
         {barKeys.map((key, idx) => (
           <Bar key={key} dataKey={key} fill={[tabColor, tabColorAlt, tabColorMuted][idx % 3]} />
         ))}
