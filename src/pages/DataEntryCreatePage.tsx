@@ -153,7 +153,9 @@ export default function DataEntryCreatePage() {
 
         if (!chartBoxResponse.ok) {
           const errorText = await chartBoxResponse.text();
-          throw new Error(errorText || `Request failed (${chartBoxResponse.status})`);
+          throw new Error(
+            errorText || `Request failed (${chartBoxResponse.status})`,
+          );
         }
 
         const data = (await chartBoxResponse.json()) as ChartBoxApiRow[];
@@ -173,7 +175,9 @@ export default function DataEntryCreatePage() {
         });
 
         if (dataEntryResponse.ok) {
-          const entries = (await dataEntryResponse.json()) as { category?: string }[];
+          const entries = (await dataEntryResponse.json()) as {
+            category?: string;
+          }[];
           const categories = Array.from(
             new Set(
               (Array.isArray(entries) ? entries : [])
@@ -184,10 +188,13 @@ export default function DataEntryCreatePage() {
           setExistingCategories(categories);
         }
       } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
         setChartBoxes([]);
         setLoadError(
-          error instanceof Error ? error.message : "Failed to load chart boxes.",
+          error instanceof Error
+            ? error.message
+            : "Failed to load chart boxes.",
         );
       } finally {
         setLoadingBoxes(false);
@@ -200,10 +207,16 @@ export default function DataEntryCreatePage() {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (categoryWrapperRef.current && !categoryWrapperRef.current.contains(e.target as Node)) {
+      if (
+        categoryWrapperRef.current &&
+        !categoryWrapperRef.current.contains(e.target as Node)
+      ) {
         setCategoryDropdownOpen(false);
       }
-      if (chartBoxWrapperRef.current && !chartBoxWrapperRef.current.contains(e.target as Node)) {
+      if (
+        chartBoxWrapperRef.current &&
+        !chartBoxWrapperRef.current.contains(e.target as Node)
+      ) {
         setChartBoxDropdownOpen(false);
       }
     };
@@ -214,15 +227,19 @@ export default function DataEntryCreatePage() {
   const filteredCategories = useMemo(() => {
     const query = form.category.trim().toLowerCase();
     if (!query) return existingCategories;
-    return existingCategories.filter((cat) => cat.toLowerCase().includes(query));
+    return existingCategories.filter((cat) =>
+      cat.toLowerCase().includes(query),
+    );
   }, [form.category, existingCategories]);
 
   const filteredChartBoxes = useMemo(() => {
     const query = chartBoxSearch.trim().toLowerCase();
     if (!query) return chartBoxes;
-    return chartBoxes.filter((box) =>
-      (box.title || "").toLowerCase().includes(query),
-    );
+    return chartBoxes.filter((box) => {
+      const title = (box.title || "").toLowerCase();
+      const subTitle = (box.subTitle || "").toLowerCase();
+      return title.includes(query) || subTitle.includes(query);
+    });
   }, [chartBoxSearch, chartBoxes]);
 
   const selectedChartBoxLabel = useMemo(() => {
@@ -298,11 +315,15 @@ export default function DataEntryCreatePage() {
         throw new Error(errorText || `Request failed (${response.status})`);
       }
 
-      showAppToast({ message: "Data entry added successfully.", type: "success" });
+      showAppToast({
+        message: "Data entry added successfully.",
+        type: "success",
+      });
       navigate(`/dataset?tab=${staticTabKey}&view=data`);
     } catch (error) {
       showAppToast({
-        message: error instanceof Error ? error.message : "Failed to add data entry.",
+        message:
+          error instanceof Error ? error.message : "Failed to add data entry.",
         type: "error",
       });
     } finally {
@@ -325,7 +346,9 @@ export default function DataEntryCreatePage() {
             backgroundColor: "var(--color-surface)",
           }}
         >
-          <FiArrowLeft size={14} />{t("Back")}</button>
+          <FiArrowLeft size={14} />
+          {t("Back")}
+        </button>
 
         <div
           className="rounded-2xl border shadow-sm overflow-hidden"
@@ -346,8 +369,13 @@ export default function DataEntryCreatePage() {
             <p
               className="text-xs font-semibold uppercase tracking-wide"
               style={{ color: "var(--color-primary)" }}
-            >{t("Add Data Entry")}</p>
-            <h1 className="text-xl font-bold mt-1" style={{ color: "var(--color-text)" }}>
+            >
+              {t("Add Data Entry")}
+            </p>
+            <h1
+              className="text-xl font-bold mt-1"
+              style={{ color: "var(--color-text)" }}
+            >
               {TAB_LABEL_BY_TAB[staticTabKey]} Data Input
             </h1>
           </div>
@@ -364,12 +392,17 @@ export default function DataEntryCreatePage() {
                 <label
                   className="block text-xs font-medium mb-1.5"
                   style={{ color: "var(--color-text-secondary)" }}
-                >{t("Category")}</label>
+                >
+                  {t("Category")}
+                </label>
                 <input
                   type="text"
                   value={form.category}
                   onChange={(event) => {
-                    setForm((prev) => ({ ...prev, category: event.target.value }));
+                    setForm((prev) => ({
+                      ...prev,
+                      category: event.target.value,
+                    }));
                     setCategoryDropdownOpen(true);
                   }}
                   onFocus={() => setCategoryDropdownOpen(true)}
@@ -400,7 +433,10 @@ export default function DataEntryCreatePage() {
                         className="w-full text-left px-3 py-2 text-sm hover:opacity-80"
                         style={{
                           color: "var(--color-text)",
-                          backgroundColor: form.category === cat ? "var(--color-surface-alt)" : "transparent",
+                          backgroundColor:
+                            form.category === cat
+                              ? "var(--color-surface-alt)"
+                              : "transparent",
                           borderBottom: "1px solid var(--color-border)",
                         }}
                       >
@@ -411,11 +447,125 @@ export default function DataEntryCreatePage() {
                 )}
               </div>
 
+              <div ref={chartBoxWrapperRef} className="relative">
+                <label
+                  className="block text-xs font-medium mb-1.5"
+                  style={{ color: "var(--color-text-secondary)" }}
+                >
+                  {t("Chart Box")}
+                </label>
+                <input
+                  type="text"
+                  value={
+                    chartBoxDropdownOpen
+                      ? chartBoxSearch
+                      : selectedChartBoxLabel
+                  }
+                  onChange={(event) => {
+                    setChartBoxSearch(event.target.value);
+                    setChartBoxDropdownOpen(true);
+                  }}
+                  onFocus={() => {
+                    setChartBoxSearch("");
+                    setChartBoxDropdownOpen(true);
+                  }}
+                  placeholder={
+                    loadingBoxes
+                      ? t("Loading chart boxes...")
+                      : chartBoxes.length === 0
+                        ? t("No chart box available")
+                        : t("Search chart boxes...")
+                  }
+                  className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
+                  style={{
+                    backgroundColor: "var(--color-surface-alt)",
+                    borderColor: "var(--color-border)",
+                    color: "var(--color-text)",
+                  }}
+                  disabled={loadingBoxes || chartBoxes.length === 0}
+                />
+                {chartBoxDropdownOpen && filteredChartBoxes.length > 0 && (
+                  <div
+                    className="absolute z-10 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-xl border shadow-lg"
+                    style={{
+                      backgroundColor: "var(--color-surface)",
+                      borderColor: "var(--color-border)",
+                    }}
+                  >
+                    {filteredChartBoxes.map((box) => (
+                      <button
+                        key={box.id}
+                        type="button"
+                        onClick={() => {
+                          setForm((prev) => ({
+                            ...prev,
+                            chartBoxId: String(box.id),
+                          }));
+                          setChartBoxSearch("");
+                          setChartBoxDropdownOpen(false);
+                        }}
+                        className="w-full text-left px-3 py-2 text-sm hover:opacity-80"
+                        style={{
+                          color: "var(--color-text)",
+                          backgroundColor:
+                            form.chartBoxId === String(box.id)
+                              ? "var(--color-surface-alt)"
+                              : "transparent",
+                          borderBottom: "1px solid var(--color-border)",
+                        }}
+                      >
+                        {box.title || t("Untitled Chart Box")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {chartBoxDropdownOpen &&
+                  filteredChartBoxes.length === 0 &&
+                  chartBoxSearch.trim() && (
+                    <div
+                      className="absolute z-10 left-0 right-0 mt-1 rounded-xl border shadow-lg px-3 py-2 text-sm"
+                      style={{
+                        backgroundColor: "var(--color-surface)",
+                        borderColor: "var(--color-border)",
+                        color: "var(--color-text-secondary)",
+                      }}
+                    >
+                      {t("No matching chart box found")}
+                    </div>
+                  )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label
                   className="block text-xs font-medium mb-1.5"
                   style={{ color: "var(--color-text-secondary)" }}
-                >{t("Region")}</label>
+                >
+                  {t("Label")}
+                </label>
+                <input
+                  type="text"
+                  value={form.label}
+                  onChange={(event) =>
+                    setForm((prev) => ({ ...prev, label: event.target.value }))
+                  }
+                  className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
+                  style={{
+                    backgroundColor: "var(--color-surface-alt)",
+                    borderColor: "var(--color-border)",
+                    color: "var(--color-text)",
+                  }}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="block text-xs font-medium mb-1.5"
+                  style={{ color: "var(--color-text-secondary)" }}
+                >
+                  {t("Region")}
+                </label>
                 <input
                   type="text"
                   value={form.region}
@@ -432,32 +582,14 @@ export default function DataEntryCreatePage() {
               </div>
             </div>
 
-            <div>
-              <label
-                className="block text-xs font-medium mb-1.5"
-                style={{ color: "var(--color-text-secondary)" }}
-              >{t("Label")}</label>
-              <input
-                type="text"
-                value={form.label}
-                onChange={(event) =>
-                  setForm((prev) => ({ ...prev, label: event.target.value }))
-                }
-                className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
-                style={{
-                  backgroundColor: "var(--color-surface-alt)",
-                  borderColor: "var(--color-border)",
-                  color: "var(--color-text)",
-                }}
-              />
-            </div>
-
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label
                   className="block text-xs font-medium mb-1.5"
                   style={{ color: "var(--color-text-secondary)" }}
-                >{t("Value 1")}</label>
+                >
+                  {t("Value 1")}
+                </label>
                 <input
                   type="number"
                   value={form.value1}
@@ -477,7 +609,9 @@ export default function DataEntryCreatePage() {
                 <label
                   className="block text-xs font-medium mb-1.5"
                   style={{ color: "var(--color-text-secondary)" }}
-                >{t("Value 2")}</label>
+                >
+                  {t("Value 2")}
+                </label>
                 <input
                   type="number"
                   value={form.value2}
@@ -497,7 +631,9 @@ export default function DataEntryCreatePage() {
                 <label
                   className="block text-xs font-medium mb-1.5"
                   style={{ color: "var(--color-text-secondary)" }}
-                >{t("Value 3")}</label>
+                >
+                  {t("Value 3")}
+                </label>
                 <input
                   type="number"
                   value={form.value3}
@@ -512,80 +648,6 @@ export default function DataEntryCreatePage() {
                   }}
                 />
               </div>
-            </div>
-
-            <div ref={chartBoxWrapperRef} className="relative">
-              <label
-                className="block text-xs font-medium mb-1.5"
-                style={{ color: "var(--color-text-secondary)" }}
-              >{t("Chart Box")}</label>
-              <input
-                type="text"
-                value={chartBoxDropdownOpen ? chartBoxSearch : selectedChartBoxLabel}
-                onChange={(event) => {
-                  setChartBoxSearch(event.target.value);
-                  setChartBoxDropdownOpen(true);
-                }}
-                onFocus={() => {
-                  setChartBoxSearch("");
-                  setChartBoxDropdownOpen(true);
-                }}
-                placeholder={
-                  loadingBoxes
-                    ? t("Loading chart boxes...")
-                    : chartBoxes.length === 0
-                      ? t("No chart box available")
-                      : t("Search chart boxes...")
-                }
-                className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
-                style={{
-                  backgroundColor: "var(--color-surface-alt)",
-                  borderColor: "var(--color-border)",
-                  color: "var(--color-text)",
-                }}
-                disabled={loadingBoxes || chartBoxes.length === 0}
-              />
-              {chartBoxDropdownOpen && filteredChartBoxes.length > 0 && (
-                <div
-                  className="absolute z-10 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-xl border shadow-lg"
-                  style={{
-                    backgroundColor: "var(--color-surface)",
-                    borderColor: "var(--color-border)",
-                  }}
-                >
-                  {filteredChartBoxes.map((box) => (
-                    <button
-                      key={box.id}
-                      type="button"
-                      onClick={() => {
-                        setForm((prev) => ({ ...prev, chartBoxId: String(box.id) }));
-                        setChartBoxSearch("");
-                        setChartBoxDropdownOpen(false);
-                      }}
-                      className="w-full text-left px-3 py-2 text-sm hover:opacity-80"
-                      style={{
-                        color: "var(--color-text)",
-                        backgroundColor: form.chartBoxId === String(box.id) ? "var(--color-surface-alt)" : "transparent",
-                        borderBottom: "1px solid var(--color-border)",
-                      }}
-                    >
-                      {box.title || t("Untitled Chart Box")}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {chartBoxDropdownOpen && filteredChartBoxes.length === 0 && chartBoxSearch.trim() && (
-                <div
-                  className="absolute z-10 left-0 right-0 mt-1 rounded-xl border shadow-lg px-3 py-2 text-sm"
-                  style={{
-                    backgroundColor: "var(--color-surface)",
-                    borderColor: "var(--color-border)",
-                    color: "var(--color-text-secondary)",
-                  }}
-                >
-                  {t("No matching chart box found")}
-                </div>
-              )}
             </div>
           </div>
 

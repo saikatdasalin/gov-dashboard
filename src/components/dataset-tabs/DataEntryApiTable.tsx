@@ -20,7 +20,14 @@ interface ApiDataEntryRow {
   value2: number;
   value3: number;
   updatedDate: string;
+  chartBoxId?: number;
+  chartBoxInfo?: {
+    id: number;
+    title?: string;
+    subTitle?: string;
+  };
 }
+
 
 type PageSizeOption = "10" | "30" | "50" | "all";
 
@@ -66,6 +73,7 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [filterChartBox, setFilterChartBox] = useState<string>("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeOption>("10");
   const [deleteTarget, setDeleteTarget] = useState<ApiDataEntryRow | null>(null);
@@ -83,12 +91,29 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
       ).sort((a, b) => a.localeCompare(b)),
     [rows],
   );
+  const chartBoxOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    rows.forEach((row) => {
+      const id = row.chartBoxInfo?.id ?? row.chartBoxId;
+      const title = row.chartBoxInfo?.title?.trim();
+      if (id != null && title) map.set(String(id), title);
+    });
+    return Array.from(map.entries())
+      .map(([id, title]) => ({ id, title }))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }, [rows]);
   const filteredRows = useMemo(
     () =>
-      filterCategory === "all"
-        ? rows
-        : rows.filter((row) => row.category === filterCategory),
-    [rows, filterCategory],
+      rows.filter((row) => {
+        if (filterCategory !== "all" && row.category !== filterCategory)
+          return false;
+        if (filterChartBox !== "all") {
+          const id = row.chartBoxInfo?.id ?? row.chartBoxId;
+          if (String(id ?? "") !== filterChartBox) return false;
+        }
+        return true;
+      }),
+    [rows, filterCategory, filterChartBox],
   );
   const totalRows = filteredRows.length;
   const effectivePageSize =
@@ -149,11 +174,12 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
 
   useEffect(() => {
     setFilterCategory("all");
+    setFilterChartBox("all");
   }, [tab]);
 
   useEffect(() => {
     setPage(1);
-  }, [filterCategory]);
+  }, [filterCategory, filterChartBox]);
 
   useEffect(() => {
     setPage(1);
@@ -228,6 +254,24 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
               </option>
             ))}
           </select>
+          <select
+            value={filterChartBox}
+            onChange={(event) => setFilterChartBox(event.target.value)}
+            className="rounded-lg px-3 py-2 text-sm border outline-none"
+            style={{
+              backgroundColor: "var(--color-surface)",
+              borderColor: "var(--color-border)",
+              color: "var(--color-text)",
+            }}
+            aria-label="Filter by chart box"
+          >
+            <option value="all">{t("All Chart Boxes")}</option>
+            {chartBoxOptions.map((box) => (
+              <option key={box.id} value={box.id}>
+                {box.title}
+              </option>
+            ))}
+          </select>
         </div>
 
         <button
@@ -260,6 +304,7 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
               }}
             >
               <th className="text-left py-2.5 px-3" style={{ color: "var(--color-text-secondary)" }}>{t("Category")}</th>
+              <th className="text-left py-2.5 px-3" style={{ color: "var(--color-text-secondary)" }}>{t("Chart Title")}</th>
               <th className="text-left py-2.5 px-3" style={{ color: "var(--color-text-secondary)" }}>{t("Label")}</th>
               <th className="text-left py-2.5 px-3" style={{ color: "var(--color-text-secondary)" }}>{t("Region")}</th>
               <th className="text-right py-2.5 px-3" style={{ color: "var(--color-text-secondary)" }}>{t("Value 1")}</th>
@@ -288,6 +333,9 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
                 >
                   <td className="py-2.5 px-3" style={{ color: "var(--color-text)" }}>
                     {row.category || "-"}
+                  </td>
+                  <td className="py-2.5 px-3" style={{ color: "var(--color-text)" }}>
+                    {row.chartBoxInfo?.title || "-"}
                   </td>
                   <td className="py-2.5 px-3" style={{ color: "var(--color-text)" }}>
                     {row.label || "-"}
@@ -345,7 +393,7 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
             {!loading && rows.length === 0 && (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={9}
                   className="py-4 px-3 text-center"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
@@ -357,7 +405,7 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
             {!loading && rows.length > 0 && filteredRows.length === 0 && (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={9}
                   className="py-4 px-3 text-center"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
@@ -369,7 +417,7 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
             {loading && (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={9}
                   className="py-4 px-3 text-center"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
