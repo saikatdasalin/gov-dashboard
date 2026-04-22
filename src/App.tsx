@@ -7,8 +7,7 @@ import DashboardPage from "./pages/DashboardPage";
 import DatasetPage from "./pages/DatasetPage";
 import ChartInfoCreatePage from "./pages/ChartInfoCreatePage";
 import ChartInfoUpdatePage from "./pages/ChartInfoUpdatePage";
-import DataEntryCreatePage from "./pages/DataEntryCreatePage";
-import DataEntryUpdatePage from "./pages/DataEntryUpdatePage";
+import DataEntryDynamicUpdatePage from "./pages/DataEntryDynamicUpdatePage";
 import { useTheme } from "./context/ThemeContext";
 import { useLanguage } from "./context/LanguageContext";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
@@ -21,6 +20,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import type { ApiCategoryPayload } from "./utils/apiChartHelpers";
+import DataEntryDynamicCreatePage from "./pages/DataEntryDynamicCreatePage";
 
 type DashboardTopTab = "information" | "health" | "business" | "medicine" | "highlights";
 
@@ -316,9 +316,9 @@ function AppContent() {
           ) : isChartInfoUpdatePage ? (
             <ChartInfoUpdatePage />
           ) : isDataEntryCreatePage ? (
-            <DataEntryCreatePage />
+            <DataEntryDynamicCreatePage />
           ) : isDataEntryUpdatePage ? (
-            <DataEntryUpdatePage />
+            <DataEntryDynamicUpdatePage />
           ) : activeMenu === "dashboard" ? (
             <DashboardPage topicSearch={dashboardTopicQuery} forceTab={dashboardForceTab} />
           ) : (

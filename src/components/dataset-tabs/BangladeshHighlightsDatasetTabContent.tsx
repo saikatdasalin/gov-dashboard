@@ -2,7 +2,8 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ChartMetaManager from "./ChartMetaManager";
-import DataEntryApiTable from "./DataEntryApiTable";
+// import DataEntryApiTable from "./DataEntryApiTable";
+import DataEntryDynamicApiTable from "./DataEntryDynamicApiTable";
 
 const TAB = "highlights" as const;
 const DATASET_VIEWS = [
@@ -50,7 +51,7 @@ export default function BangladeshHighlightsDatasetTabContent() {
       </nav>
 
       {activeView === "meta" && <ChartMetaManager tab={TAB} />}
-      {activeView === "data" && <DataEntryApiTable tab={TAB} />}
+      {activeView === "data" && <DataEntryDynamicApiTable tab={TAB} />}
     </div>
   );
 }

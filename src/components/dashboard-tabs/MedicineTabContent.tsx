@@ -4,13 +4,13 @@ import ChartBoxMetaPanel from "../ChartBoxMetaPanel";
 import { useTheme } from "../../context/ThemeContext";
 import { downloadRowsAsCSV } from "../../utils/download";
 import {
-  type ApiCategoryPayload,
-  renderApiChart as renderApiChartShared,
+  type ApiDynamicCategoryPayload,
+  renderApiChartDynamic,
   resolveChartStyle,
   shouldShowCategory,
-  getNumericChartRows,
-  ApiDataTable,
-} from "../../utils/apiChartHelpers";
+  getDynamicRowsForDownload,
+  ApiDynamicDataTable,
+} from "../../utils/apiChartHelpersDynamic";
 
 type ViewMode = "chart" | "table";
 
@@ -31,7 +31,7 @@ export default function MedicineTabContent({
   const normalizedSectionSearch = sectionSearch.trim().toLowerCase();
   const [viewByCategory, setViewByCategory] = useState<Record<string, ViewMode>>({});
 
-  const [apiCategories, setApiCategories] = useState<ApiCategoryPayload[]>([]);
+  const [apiCategories, setApiCategories] = useState<ApiDynamicCategoryPayload[]>([]);
   const [apiLoading, setApiLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -46,7 +46,7 @@ export default function MedicineTabContent({
           { cache: "no-store" },
         );
         if (!response.ok) throw new Error(`API error ${response.status}`);
-        const payload = (await response.json()) as ApiCategoryPayload[];
+        const payload = (await response.json()) as ApiDynamicCategoryPayload[];
         if (!ignore) setApiCategories(payload || []);
       } catch (err) {
         if (!ignore) {
@@ -113,7 +113,7 @@ export default function MedicineTabContent({
                 <div className="flex items-center mt-2 gap-2">
                   <button onClick={() => setCatMode(catKey, "chart")} className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150" style={{ backgroundColor: catMode === "chart" ? "rgba(148,163,184,0.24)" : "var(--color-surface-alt)", color: "var(--color-text)", borderColor: catMode === "chart" ? "rgba(100,116,139,0.45)" : "var(--color-border)", boxShadow: catMode === "chart" ? "0 2px 8px rgba(0,0,0,0.08)" : "none", borderRadius: catMode === "chart" ? "12px" : "8px", padding: catMode === "chart" ? "0.75rem" : "0.6rem" }} title="Show chart" aria-label="Show chart"><FiTrendingUp size={18} /></button>
                   <button onClick={() => setCatMode(catKey, "table")} className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150" style={{ backgroundColor: catMode === "table" ? "rgba(148,163,184,0.24)" : "var(--color-surface-alt)", color: "var(--color-text)", borderColor: catMode === "table" ? "rgba(100,116,139,0.45)" : "var(--color-border)", boxShadow: catMode === "table" ? "0 2px 8px rgba(0,0,0,0.08)" : "none", borderRadius: catMode === "table" ? "12px" : "8px", padding: catMode === "table" ? "0.75rem" : "0.6rem" }} title="Show table" aria-label="Show table"><FiTable size={18} /></button>
-                  <button onClick={() => { const allRows = category.charts.flatMap((c) => getNumericChartRows(c.data || [])); downloadRowsAsCSV(allRows, `medicine-${catKey}`); }} className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150" style={{ backgroundColor: "var(--color-surface-alt)", color: "var(--color-text)", borderColor: "var(--color-border)", borderRadius: "8px", padding: "0.6rem" }} title="Download CSV" aria-label="Download CSV"><FiDownload size={18} /></button>
+                  <button onClick={() => { const allRows = category.charts.flatMap((c) => getDynamicRowsForDownload(c.data || [])); downloadRowsAsCSV(allRows, `medicine-${catKey}`); }} className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150" style={{ backgroundColor: "var(--color-surface-alt)", color: "var(--color-text)", borderColor: "var(--color-border)", borderRadius: "8px", padding: "0.6rem" }} title="Download CSV" aria-label="Download CSV"><FiDownload size={18} /></button>
                 </div>
               </div>
               {catMode === "chart" ? (
@@ -123,7 +123,7 @@ export default function MedicineTabContent({
                   const chartStyle = resolveChartStyle(chart, chartIdx);
                   return (
                   <Panel key={`${catKey}-${chartTitle}`} title={chartTitle} subtitle={chart.chartBoxInfo?.subTitle}>
-                    {renderApiChartShared(chart, chartStyle, tabColor, tabColorAlt, tabColorMuted, textColor, gridColor, tooltipStyle, isDark)}
+                    {renderApiChartDynamic(chart, chartStyle, tabColor, tabColorAlt, tabColorMuted, textColor, gridColor, tooltipStyle, isDark)}
                     <div className="mt-3 pt-3 border-t text-xs space-y-1" style={{ borderColor: "var(--color-border)", color: "var(--color-text-secondary)" }}>
                       <div><strong style={{ color: "var(--color-text)" }}>Source:</strong> {chart.chartBoxInfo?.dataSource || "Unknown"}</div>
                       <div><strong style={{ color: "var(--color-text)" }}>Note:</strong> {chart.chartBoxInfo?.note || "N/A"}</div>
@@ -139,7 +139,7 @@ export default function MedicineTabContent({
                   const chartTitle = chart.title || chart.chartBoxInfo?.title || `Chart ${chartIdx + 1}`;
                   return (
                     <Panel key={`${catKey}-table-${chartTitle}`} title={`${chartTitle} (Table)`}>
-                      <ApiDataTable rows={getNumericChartRows(chart.data || [])} />
+                      <ApiDynamicDataTable rows={chart.data || []} />
                     </Panel>
                   );
                 })}

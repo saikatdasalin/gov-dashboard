@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { MinistryTab } from "../../types";
 import ChartMetaManager from "./ChartMetaManager";
-import DataEntryApiTable from "./DataEntryApiTable";
+// import DataEntryApiTable from "./DataEntryApiTable";
+import DataEntryDynamicApiTable from "./DataEntryDynamicApiTable";
 
 const TAB: MinistryTab = "business";
 const DATASET_VIEWS = [
@@ -51,7 +52,7 @@ export default function BusinessDatasetTabContent() {
       </nav>
 
       {activeView === "meta" && <ChartMetaManager tab={TAB} />}
-      {activeView === "data" && <DataEntryApiTable tab={TAB} />}
+      {activeView === "data" && <DataEntryDynamicApiTable tab={TAB} />}
     </div>
   );
 }
