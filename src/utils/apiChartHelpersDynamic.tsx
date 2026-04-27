@@ -227,37 +227,27 @@ export function buildDynamicTableColumns(
 /* ------------------------------------------------------------------ */
 
 const PIE_PALETTE_LIGHT = [
-  "#476EAE",
-  "#5F80BA",
-  "#355D99",
-  "#7B97C5",
-  "#A7B9D9",
-  "#CFDAEC",
+  "#60A5FA",
+  "#FB923C",
+  "#4ADE80",
+  "#C084FC",
+  "#F87171",
+  "#22D3EE",
+  "#FACC15",
+  "#F472B6",
 ];
 const PIE_PALETTE_DARK = [
-  "#1DCD9F",
-  "#34D9AE",
-  "#169976",
-  "#7AF2D0",
-  "#0F7F61",
-  "#22B893",
+  "#93C5FD",
+  "#FDBA74",
+  "#86EFAC",
+  "#D8B4FE",
+  "#FCA5A5",
+  "#67E8F9",
+  "#FDE68A",
+  "#F9A8D4",
 ];
-const TREEMAP_PALETTE_LIGHT = [
-  "#476EAE",
-  "#5F80BA",
-  "#355D99",
-  "#7B97C5",
-  "#A7B9D9",
-  "#6C8DC2",
-];
-const TREEMAP_PALETTE_DARK = [
-  "#1DCD9F",
-  "#34D9AE",
-  "#169976",
-  "#7AF2D0",
-  "#0F7F61",
-  "#22B893",
-];
+const TREEMAP_PALETTE_LIGHT = PIE_PALETTE_LIGHT;
+const TREEMAP_PALETTE_DARK = PIE_PALETTE_DARK;
 
 /* ------------------------------------------------------------------ */
 /*  Single-item hover tooltip                                          */
@@ -337,6 +327,77 @@ function SingleHoverTooltip({
   );
 }
 
+function StackedHoverTooltip({
+  active,
+  payload,
+  label,
+  style,
+  textColor,
+}: SingleHoverTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const item = payload[0];
+  const columnName = String(label ?? item.payload?.columnName ?? "");
+  const value =
+    typeof item.value === "number"
+      ? item.value.toLocaleString()
+      : String(item.value ?? "-");
+  return (
+    <div
+      style={{
+        ...style,
+        padding: "8px 12px",
+        minWidth: 140,
+      }}
+    >
+      <div
+        style={{
+          color: textColor,
+          fontSize: 11,
+          opacity: 0.7,
+          marginBottom: 4,
+        }}
+      >
+        Column
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          color: textColor,
+          fontSize: 13,
+          fontWeight: 600,
+          marginBottom: 4,
+        }}
+      >
+        <span
+          style={{
+            display: "inline-block",
+            width: 10,
+            height: 10,
+            borderRadius: 2,
+            backgroundColor: item.color ?? "currentColor",
+          }}
+        />
+        <span style={{ flex: 1 }}>{columnName}</span>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          color: textColor,
+          fontSize: 12,
+        }}
+      >
+        <span style={{ opacity: 0.7 }}>Value</span>
+        <span style={{ fontWeight: 600 }}>{value}</span>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /*  Dynamic chart renderer                                             */
 /* ------------------------------------------------------------------ */
@@ -345,7 +406,7 @@ export function renderApiChartDynamic(
   chart: ApiDynamicChartPayload,
   chartStyle: ChartStyleType,
   tabColor: string,
-  tabColorAlt: string,
+  _tabColorAlt: string,
   tabColorMuted: string,
   textColor: string,
   gridColor: string,
@@ -357,7 +418,7 @@ export function renderApiChartDynamic(
   const PIE_PALETTE = isDark ? PIE_PALETTE_DARK : PIE_PALETTE_LIGHT;
   const TREEMAP_PALETTE = isDark ? TREEMAP_PALETTE_DARK : TREEMAP_PALETTE_LIGHT;
   const legendStyle = { color: textColor };
-  const seriesPalette = [tabColor, tabColorAlt, tabColorMuted, ...PIE_PALETTE];
+  const seriesPalette = PIE_PALETTE;
 
   if (!data.length || seriesKeys.length === 0) {
     return <p style={{ color: textColor }}>No chart data available yet.</p>;
@@ -366,6 +427,165 @@ export function renderApiChartDynamic(
   const tooltipContent = (
     <SingleHoverTooltip style={tooltipStyle} textColor={textColor} />
   );
+
+  /* ---------- STACKED COLUMN ---------- */
+  if (chartStyle === "stacked") {
+    const labelText =
+      (rawRows[0] && typeof rawRows[0].label === "string"
+        ? rawRows[0].label.trim()
+        : "") ||
+      (rawRows[0] && typeof rawRows[0].region === "string"
+        ? rawRows[0].region.trim()
+        : "");
+
+    const aggregated = new Map<string, number>();
+    rawRows.forEach((row) => {
+      getDynamicEntries(row).forEach((entry) => {
+        const name = entry?.columnName?.trim();
+        if (!name) return;
+        const numeric = toNumberOrNull(entry.columnValue);
+        if (numeric == null) return;
+        aggregated.set(name, (aggregated.get(name) ?? 0) + numeric);
+      });
+    });
+
+    const seriesKey = labelText || "Value";
+    const stackedData = Array.from(aggregated.entries()).map(
+      ([columnName, value]) => ({
+        columnName,
+        [seriesKey]: value,
+      }),
+    );
+
+    if (stackedData.length === 0) {
+      return <p style={{ color: textColor }}>No chart data available yet.</p>;
+    }
+
+    const stackedTooltip = (
+      <StackedHoverTooltip style={tooltipStyle} textColor={textColor} />
+    );
+
+    return (
+      <div>
+        <ResponsiveContainer width="100%" height={340}>
+          <BarChart
+            data={stackedData}
+            margin={{ top: 10, right: 10, left: 0, bottom: 70 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+            <XAxis
+              dataKey="columnName"
+              interval={0}
+              angle={-35}
+              textAnchor="end"
+              height={70}
+              tick={{ fill: textColor, fontSize: 11 }}
+            />
+            <YAxis tick={{ fill: textColor, fontSize: 11 }} />
+            <Tooltip
+              shared={false}
+              cursor={{ fill: "rgba(148,163,184,0.08)" }}
+              content={stackedTooltip}
+            />
+            <Bar
+              dataKey={seriesKey}
+              stackId="stack"
+              fill={seriesPalette[0]}
+              name={seriesKey}
+            >
+              {stackedData.map((_entry, idx) => (
+                <Cell
+                  key={`stacked-cell-${idx}`}
+                  fill={seriesPalette[idx % seriesPalette.length]}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+        {labelText && (
+          <p
+            className="text-center text-xs font-medium mt-2"
+            style={{ color: textColor }}
+          >
+            {labelText}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  /* ---------- KPI ---------- */
+  if (chartStyle === "kpi") {
+    const cards = rawRows
+      .map((row, idx) => {
+        const entry = getDynamicEntries(row)[0];
+        const numeric = entry ? toNumberOrNull(entry.columnValue) : null;
+        if (!entry || numeric == null) return null;
+        const labelText =
+          (typeof row.label === "string" && row.label.trim()) ||
+          (typeof row.region === "string" && row.region.trim()) ||
+          `Item ${idx + 1}`;
+        return {
+          label: labelText,
+          columnName: entry.columnName?.trim() || "Value",
+          value: numeric,
+        };
+      })
+      .filter(
+        (
+          card,
+        ): card is { label: string; columnName: string; value: number } =>
+          card !== null,
+      );
+
+    if (cards.length === 0) {
+      return <p style={{ color: textColor }}>No KPI data available yet.</p>;
+    }
+
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        {cards.map((card, idx) => (
+          <div
+            key={`${card.label}-${idx}`}
+            className="rounded-xl p-px shadow-sm"
+            style={{
+              background: isDark
+                ? "linear-gradient(135deg, #1DCD9F, #169976)"
+                : "linear-gradient(135deg, #476EAE, #48B3AF)",
+            }}
+          >
+            <div
+              className="rounded-[11px] px-3 py-3 h-full flex flex-col justify-between gap-2"
+              style={{ backgroundColor: "var(--color-surface)" }}
+            >
+              <p
+                className="text-[11px] font-semibold uppercase tracking-[0.06em] truncate"
+                style={{ color: "var(--color-text-secondary)" }}
+                title={card.label}
+              >
+                {card.label}
+              </p>
+              <div>
+                <p
+                  className="text-[10px] font-medium truncate"
+                  style={{ color: tabColorMuted }}
+                  title={card.columnName}
+                >
+                  {card.columnName}
+                </p>
+                <p
+                  className="text-lg font-bold whitespace-nowrap"
+                  style={{ color: textColor }}
+                >
+                  {card.value.toLocaleString()}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   /* ---------- PIE ---------- */
   if (chartStyle === "pie") {
@@ -376,6 +596,12 @@ export function renderApiChartDynamic(
           name: String(row.label || row.region || row.dataDate || "Item"),
           value: Number(row[seriesKeys[0]] ?? 0),
         }));
+    const pieTotal = pieData.reduce((sum, item) => sum + (item.value || 0), 0);
+    const pieLabel = (entry: { value?: number }) => {
+      const value = entry.value ?? 0;
+      const pct = pieTotal > 0 ? (value / pieTotal) * 100 : 0;
+      return `${value.toLocaleString()} (${pct.toFixed(1)}%)`;
+    };
     return (
       <ResponsiveContainer width="100%" height={280}>
         <PieChart>
@@ -384,7 +610,8 @@ export function renderApiChartDynamic(
             dataKey="value"
             nameKey="name"
             outerRadius={95}
-            label={{ fill: textColor }}
+            label={pieLabel}
+            labelLine={{ stroke: textColor }}
           >
             {pieData.map((row, i) => (
               <Cell
@@ -579,12 +806,12 @@ export function renderApiChartDynamic(
             content={tooltipContent}
           />
           <Legend wrapperStyle={legendStyle} />
-          <Bar dataKey={barKey} fill={tabColor} name={barKey} barSize={28} />
+          <Bar dataKey={barKey} fill={seriesPalette[0]} name={barKey} barSize={28} />
           {lineKey && lineKey !== barKey && (
             <Line
               type="monotone"
               dataKey={lineKey}
-              stroke={tabColorAlt}
+              stroke={seriesPalette[1]}
               strokeWidth={2.5}
               dot={{ r: 3 }}
               name={lineKey}
@@ -594,7 +821,7 @@ export function renderApiChartDynamic(
             <Bar
               key={key}
               dataKey={key}
-              fill={seriesPalette[(idx + 3) % seriesPalette.length]}
+              fill={seriesPalette[(idx + 2) % seriesPalette.length]}
               name={key}
               barSize={28}
             />

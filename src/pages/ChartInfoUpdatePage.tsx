@@ -27,7 +27,9 @@ interface ChartBoxApiRow {
 }
 
 const CHART_TYPE_OPTIONS = [
+  { value: "kpi", label: "KPI Chart" },
   { value: "bar", label: "Bar Chart" },
+  { value: "stacked", label: "Stacked Column Chart" },
   { value: "line", label: "Line Chart" },
   { value: "pie", label: "Pie Chart" },
   { value: "donut", label: "Donut Chart" },
@@ -40,9 +42,7 @@ const CHART_TYPE_OPTIONS = [
 ];
 
 const TAB_ENUMS = ["INFORMATION", "HEALTH", "BUSINESS", "MEDICINE"] as const;
-type ChartTabEnum =
-  | (typeof TAB_ENUMS)[number]
-  | "BANGLADESH";
+type ChartTabEnum = (typeof TAB_ENUMS)[number] | "BANGLADESH";
 type DatasetTabKey = MinistryTab | "highlights";
 
 const TAB_BY_ENUM: Record<ChartTabEnum, DatasetTabKey> = {
@@ -85,7 +85,9 @@ async function findChartInfoById(
     );
     if (!response.ok) continue;
     const data = (await response.json()) as ChartBoxApiRow[];
-    const found = Array.isArray(data) ? data.find((row) => row.id === id) : undefined;
+    const found = Array.isArray(data)
+      ? data.find((row) => row.id === id)
+      : undefined;
     if (found) return found;
   }
 
@@ -111,13 +113,16 @@ export default function ChartInfoUpdatePage() {
 
   const preferredTabEnum = useMemo<ChartTabEnum>(() => {
     const raw = (searchParams.get("tabEnums") || "INFORMATION").toUpperCase();
-    return raw === "BANGLADESH" || TAB_ENUMS.includes(raw as (typeof TAB_ENUMS)[number])
+    return raw === "BANGLADESH" ||
+      TAB_ENUMS.includes(raw as (typeof TAB_ENUMS)[number])
       ? (raw as ChartTabEnum)
       : "INFORMATION";
   }, [searchParams]);
 
-  const [staticTabEnum, setStaticTabEnum] = useState<ChartTabEnum>(preferredTabEnum);
-  const [staticTabKey, setStaticTabKey] = useState<DatasetTabKey>(fallbackTabKey);
+  const [staticTabEnum, setStaticTabEnum] =
+    useState<ChartTabEnum>(preferredTabEnum);
+  const [staticTabKey, setStaticTabKey] =
+    useState<DatasetTabKey>(fallbackTabKey);
 
   const backPath = `/dataset?tab=${staticTabKey}&view=meta`;
 
@@ -141,7 +146,11 @@ export default function ChartInfoUpdatePage() {
 
       setLoading(true);
       try {
-        const row = await findChartInfoById(baseUrl, idNumber, preferredTabEnum);
+        const row = await findChartInfoById(
+          baseUrl,
+          idNumber,
+          preferredTabEnum,
+        );
         if (!row) {
           showAppToast({ message: "Chart info not found.", type: "error" });
           navigate(backPath);
@@ -159,13 +168,16 @@ export default function ChartInfoUpdatePage() {
         const resolvedEnum =
           row.tabEnums === "BANGLADESH"
             ? "BANGLADESH"
-            : TAB_ENUMS.find((tabEnum) => tabEnum === row.tabEnums) || "INFORMATION";
+            : TAB_ENUMS.find((tabEnum) => tabEnum === row.tabEnums) ||
+              "INFORMATION";
         setStaticTabEnum(resolvedEnum);
         setStaticTabKey(TAB_BY_ENUM[resolvedEnum]);
       } catch (error) {
         showAppToast({
           message:
-            error instanceof Error ? error.message : "Failed to load chart info.",
+            error instanceof Error
+              ? error.message
+              : "Failed to load chart info.",
           type: "error",
         });
         navigate(backPath);
@@ -178,7 +190,11 @@ export default function ChartInfoUpdatePage() {
   }, [backPath, idNumber, navigate, preferredTabEnum]);
 
   const handleSubmit = async () => {
-    if (!form.title.trim() || !form.subTitle.trim() || !form.dataSource.trim()) {
+    if (
+      !form.title.trim() ||
+      !form.subTitle.trim() ||
+      !form.dataSource.trim()
+    ) {
       showAppToast({
         message: "Title, subtitle, and data source are required.",
         type: "error",
@@ -220,11 +236,17 @@ export default function ChartInfoUpdatePage() {
         throw new Error(errorText || `Request failed (${response.status})`);
       }
 
-      showAppToast({ message: "Chart info updated successfully.", type: "success" });
+      showAppToast({
+        message: "Chart info updated successfully.",
+        type: "success",
+      });
       navigate(backPath);
     } catch (error) {
       showAppToast({
-        message: error instanceof Error ? error.message : "Failed to update chart info.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to update chart info.",
         type: "error",
       });
     } finally {
@@ -247,7 +269,9 @@ export default function ChartInfoUpdatePage() {
             backgroundColor: "var(--color-surface)",
           }}
         >
-          <FiArrowLeft size={14} />{t("Back")}</button>
+          <FiArrowLeft size={14} />
+          {t("Back")}
+        </button>
 
         <div
           className="rounded-2xl border shadow-sm overflow-hidden"
@@ -268,25 +292,41 @@ export default function ChartInfoUpdatePage() {
             <p
               className="text-xs font-semibold uppercase tracking-wide"
               style={{ color: "var(--color-primary)" }}
-            >{t("Update Chart Info")}</p>
-            <h1 className="text-xl font-bold mt-1" style={{ color: "var(--color-text)" }}>
+            >
+              {t("Update Chart Info")}
+            </p>
+            <h1
+              className="text-xl font-bold mt-1"
+              style={{ color: "var(--color-text)" }}
+            >
               Edit Chart Box Info
             </h1>
           </div>
 
           {loading ? (
-            <div className="px-6 py-8 text-sm" style={{ color: "var(--color-text-secondary)" }}>
+            <div
+              className="px-6 py-8 text-sm"
+              style={{ color: "var(--color-text-secondary)" }}
+            >
               Loading chart info...
             </div>
           ) : (
             <>
               <div className="px-6 py-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Chart Type")}</label>
+                  <label
+                    className="block text-xs font-medium mb-1.5"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    {t("Chart Type")}
+                  </label>
                   <select
                     value={form.chartType}
                     onChange={(e) =>
-                      setForm((prev) => ({ ...prev, chartType: e.target.value }))
+                      setForm((prev) => ({
+                        ...prev,
+                        chartType: e.target.value,
+                      }))
                     }
                     className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
                     style={{
@@ -304,7 +344,12 @@ export default function ChartInfoUpdatePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Title")}</label>
+                  <label
+                    className="block text-xs font-medium mb-1.5"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    {t("Title")}
+                  </label>
                   <input
                     type="text"
                     value={form.title}
@@ -321,7 +366,10 @@ export default function ChartInfoUpdatePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>
+                  <label
+                    className="block text-xs font-medium mb-1.5"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
                     Subtitle
                   </label>
                   <input
@@ -340,7 +388,12 @@ export default function ChartInfoUpdatePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Note")}</label>
+                  <label
+                    className="block text-xs font-medium mb-1.5"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    {t("Note")}
+                  </label>
                   <textarea
                     value={form.note}
                     onChange={(e) =>
@@ -357,12 +410,20 @@ export default function ChartInfoUpdatePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Data Source")}</label>
+                  <label
+                    className="block text-xs font-medium mb-1.5"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    {t("Data Source")}
+                  </label>
                   <input
                     type="text"
                     value={form.dataSource}
                     onChange={(e) =>
-                      setForm((prev) => ({ ...prev, dataSource: e.target.value }))
+                      setForm((prev) => ({
+                        ...prev,
+                        dataSource: e.target.value,
+                      }))
                     }
                     className="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
                     style={{
@@ -372,7 +433,6 @@ export default function ChartInfoUpdatePage() {
                     }}
                   />
                 </div>
-
               </div>
 
               <div

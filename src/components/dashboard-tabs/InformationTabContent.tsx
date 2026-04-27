@@ -7,10 +7,12 @@ import {
   type ApiDynamicCategoryPayload,
   renderApiChartDynamic,
   resolveChartStyle,
+  safeLower,
   shouldShowCategory,
   getDynamicRowsForDownload,
   ApiDynamicDataTable,
 } from "../../utils/apiChartHelpersDynamic";
+import KPIOverviewSection from "../KPIOverviewSection";
 
 type ViewMode = "chart" | "table";
 
@@ -79,6 +81,10 @@ export default function InformationTabContent({
 
   return (
     <div className="space-y-6">
+      {!apiLoading && !apiError && (
+        <KPIOverviewSection categories={apiCategories} />
+      )}
+
       {apiLoading && (
         <div className="rounded-xl border p-4" style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-surface-alt)" }}>
           <p style={{ color: "var(--color-text)" }}>Loading information & broadcasting chart data from API...</p>
@@ -104,6 +110,10 @@ export default function InformationTabContent({
           .map((category, catIndex) => {
             const catKey = category.category || "api-category";
             const catMode = viewByCategory[catKey] ?? "chart";
+            const nonKpiCharts = (category.charts || []).filter(
+              (c) => safeLower(c.chartBoxInfo?.chartType) !== "kpi",
+            );
+            if (nonKpiCharts.length === 0) return null;
             return (
             <section key={catKey}>
               <div className="mb-4">
@@ -118,7 +128,7 @@ export default function InformationTabContent({
               </div>
               {catMode === "chart" ? (
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                {category.charts.map((chart, chartIdx) => {
+                {nonKpiCharts.map((chart, chartIdx) => {
                   const chartTitle = chart.title || chart.chartBoxInfo?.title || `Chart ${chartIdx + 1}`;
                   const chartStyle = resolveChartStyle(chart, chartIdx);
                   return (
@@ -135,7 +145,7 @@ export default function InformationTabContent({
               </div>
               ) : (
               <div className="space-y-4">
-                {category.charts.map((chart, chartIdx) => {
+                {nonKpiCharts.map((chart, chartIdx) => {
                   const chartTitle = chart.title || chart.chartBoxInfo?.title || `Chart ${chartIdx + 1}`;
                   return (
                     <Panel key={`${catKey}-table-${chartTitle}`} title={`${chartTitle} (Table)`}>

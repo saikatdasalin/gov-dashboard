@@ -87,6 +87,8 @@ const CHART_STYLES = [
   "composed",
   "donut",
   "treemap",
+  "kpi",
+  "stacked",
   "table",
 ] as const;
 
@@ -210,24 +212,28 @@ export function shouldShowCategory(query: string, category: ApiCategoryPayload) 
 /*  Colors                                                             */
 /* ------------------------------------------------------------------ */
 
-const PIE_PALETTE_LIGHT = ["#476EAE", "#5F80BA", "#355D99", "#7B97C5", "#A7B9D9", "#CFDAEC"];
-const PIE_PALETTE_DARK = ["#1DCD9F", "#34D9AE", "#169976", "#7AF2D0", "#0F7F61", "#22B893"];
-const TREEMAP_PALETTE_LIGHT = [
-  "#476EAE",
-  "#5F80BA",
-  "#355D99",
-  "#7B97C5",
-  "#A7B9D9",
-  "#6C8DC2",
+const PIE_PALETTE_LIGHT = [
+  "#60A5FA",
+  "#FB923C",
+  "#4ADE80",
+  "#C084FC",
+  "#F87171",
+  "#22D3EE",
+  "#FACC15",
+  "#F472B6",
 ];
-const TREEMAP_PALETTE_DARK = [
-  "#1DCD9F",
-  "#34D9AE",
-  "#169976",
-  "#7AF2D0",
-  "#0F7F61",
-  "#22B893",
+const PIE_PALETTE_DARK = [
+  "#93C5FD",
+  "#FDBA74",
+  "#86EFAC",
+  "#D8B4FE",
+  "#FCA5A5",
+  "#67E8F9",
+  "#FDE68A",
+  "#F9A8D4",
 ];
+const TREEMAP_PALETTE_LIGHT = PIE_PALETTE_LIGHT;
+const TREEMAP_PALETTE_DARK = PIE_PALETTE_DARK;
 
 /* ------------------------------------------------------------------ */
 /*  Chart renderer                                                     */
@@ -237,8 +243,8 @@ export function renderApiChart(
   chart: ApiChartPayload,
   chartStyle: ChartStyleType,
   tabColor: string,
-  tabColorAlt: string,
-  tabColorMuted: string,
+  _tabColorAlt: string,
+  _tabColorMuted: string,
   textColor: string,
   gridColor: string,
   tooltipStyle: Record<string, string>,
@@ -260,10 +266,16 @@ export function renderApiChart(
       name: row.label || row.region || row.dataDate || "Item",
       value: Number(row.value1 ?? row.value2 ?? row.value3 ?? 0),
     }));
+    const pieTotal = pieData.reduce((sum, item) => sum + (item.value || 0), 0);
+    const pieLabel = (entry: { value?: number }) => {
+      const value = entry.value ?? 0;
+      const pct = pieTotal > 0 ? (value / pieTotal) * 100 : 0;
+      return `${value.toLocaleString()} (${pct.toFixed(1)}%)`;
+    };
     return (
       <ResponsiveContainer width="100%" height={280}>
         <PieChart>
-          <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={95} label={{ fill: textColor }}>
+          <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={95} label={pieLabel} labelLine={{ stroke: textColor }}>
             {pieData.map((row, i) => (
               <Cell key={`${row.name}-${i}`} fill={PIE_PALETTE[i % PIE_PALETTE.length]} />
             ))}
@@ -321,16 +333,16 @@ export function renderApiChart(
           <Radar
             name="Value 1"
             dataKey="value"
-            stroke={tabColor}
-            fill={tabColor}
+            stroke={PIE_PALETTE[0]}
+            fill={PIE_PALETTE[0]}
             fillOpacity={0.35}
           />
           {radarData.some((r) => r.value2 > 0) && (
             <Radar
               name="Value 2"
               dataKey="value2"
-              stroke={tabColorAlt}
-              fill={tabColorAlt}
+              stroke={PIE_PALETTE[1]}
+              fill={PIE_PALETTE[1]}
               fillOpacity={0.2}
             />
           )}
@@ -424,11 +436,11 @@ export function renderApiChart(
           <YAxis tick={{ fill: textColor, fontSize: 11 }} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
           <Legend wrapperStyle={legendStyle} />
-          <Bar dataKey={barKey} fill={tabColor} name={barKey} barSize={28} />
+          <Bar dataKey={barKey} fill={PIE_PALETTE[0]} name={barKey} barSize={28} />
           <Line
             type="monotone"
             dataKey={lineKey}
-            stroke={tabColorAlt}
+            stroke={PIE_PALETTE[1]}
             strokeWidth={2.5}
             dot={{ r: 3 }}
             name={lineKey}
@@ -448,14 +460,14 @@ export function renderApiChart(
           <XAxis dataKey="label" tick={{ fill: textColor, fontSize: 11 }} />
           <YAxis tick={{ fill: textColor, fontSize: 11 }} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
-          <Area type="monotone" dataKey={areaKey} stroke={tabColorMuted} fill={tabColorAlt} fillOpacity={0.35} />
+          <Area type="monotone" dataKey={areaKey} stroke={PIE_PALETTE[0]} fill={PIE_PALETTE[0]} fillOpacity={0.35} />
           {seriesKeys.length > 1 && (
             <Area
               type="monotone"
               dataKey={seriesKeys[1]}
-              stroke={tabColor}
-              fill={tabColor}
-              fillOpacity={0.15}
+              stroke={PIE_PALETTE[1]}
+              fill={PIE_PALETTE[1]}
+              fillOpacity={0.25}
             />
           )}
           <Legend wrapperStyle={legendStyle} />
@@ -495,12 +507,12 @@ export function renderApiChart(
           <XAxis dataKey="label" tick={{ fill: textColor, fontSize: 11 }} />
           <YAxis tick={{ fill: textColor, fontSize: 11 }} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
-          <Line type="monotone" dataKey={lineKey} stroke={tabColor} strokeWidth={2.5} dot={{ r: 3 }} />
+          <Line type="monotone" dataKey={lineKey} stroke={PIE_PALETTE[0]} strokeWidth={2.5} dot={{ r: 3 }} />
           {seriesKeys.length > 1 && (
             <Line
               type="monotone"
               dataKey={seriesKeys[1]}
-              stroke={tabColorAlt}
+              stroke={PIE_PALETTE[1]}
               strokeWidth={2}
               dot={{ r: 2 }}
               strokeDasharray="5 3"
@@ -523,7 +535,7 @@ export function renderApiChart(
         <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v.toLocaleString()} />
         <Legend wrapperStyle={legendStyle} />
         {barKeys.map((key, idx) => (
-          <Bar key={key} dataKey={key} fill={[tabColor, tabColorAlt, tabColorMuted][idx % 3]} />
+          <Bar key={key} dataKey={key} fill={PIE_PALETTE[idx % PIE_PALETTE.length]} />
         ))}
       </BarChart>
     </ResponsiveContainer>

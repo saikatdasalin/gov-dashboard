@@ -20,6 +20,7 @@ interface ChartBoxApiRow {
 }
 
 const CHART_TYPE_LABELS: Record<string, string> = {
+  kpi: "KPI Chart",
   bar: "Bar Chart",
   line: "Line Chart",
   pie: "Pie Chart",
@@ -293,7 +294,9 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
                     className="py-2.5 px-3"
                     style={{ color: "var(--color-text)" }}
                   >
-                    {row.chartType ? (CHART_TYPE_LABELS[row.chartType] || row.chartType) : "-"}
+                    {row.chartType
+                      ? CHART_TYPE_LABELS[row.chartType] || row.chartType
+                      : "-"}
                   </td>
                   <td
                     className="py-2.5 px-3"

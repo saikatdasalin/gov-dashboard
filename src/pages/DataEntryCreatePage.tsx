@@ -20,7 +20,30 @@ interface ChartBoxApiRow {
   id: number;
   title: string;
   subTitle: string;
+  chartType?: string;
 }
+
+const CHART_TYPE_LABELS: Record<string, string> = {
+  kpi: "KPI Chart",
+  bar: "Bar Chart",
+  stacked: "Stacked Column Chart",
+  line: "Line Chart",
+  pie: "Pie Chart",
+  donut: "Donut Chart",
+  area: "Area Chart",
+  heatmap: "Heat Map",
+  radar: "Radar Chart",
+  composed: "Composed Chart",
+  treemap: "Treemap",
+  cumulative: "Cumulative Line",
+};
+
+const formatChartBoxLabel = (box: ChartBoxApiRow, fallback: string): string => {
+  const title = box.title || fallback;
+  const key = (box.chartType || "").trim().toLowerCase();
+  const typeLabel = CHART_TYPE_LABELS[key] || (key ? box.chartType : "");
+  return typeLabel ? `${title} (${typeLabel})` : title;
+};
 
 interface FormState {
   category: string;
@@ -245,7 +268,7 @@ export default function DataEntryCreatePage() {
   const selectedChartBoxLabel = useMemo(() => {
     if (!form.chartBoxId) return "";
     const found = chartBoxes.find((box) => String(box.id) === form.chartBoxId);
-    return found ? found.title || "Untitled Chart Box" : "";
+    return found ? formatChartBoxLabel(found, "Untitled Chart Box") : "";
   }, [form.chartBoxId, chartBoxes]);
 
   const handleSubmit = async () => {
@@ -514,7 +537,7 @@ export default function DataEntryCreatePage() {
                           borderBottom: "1px solid var(--color-border)",
                         }}
                       >
-                        {box.title || t("Untitled Chart Box")}
+                        {formatChartBoxLabel(box, t("Untitled Chart Box"))}
                       </button>
                     ))}
                   </div>

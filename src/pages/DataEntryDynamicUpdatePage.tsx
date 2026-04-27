@@ -20,7 +20,33 @@ interface ChartBoxApiRow {
   id: number;
   title: string;
   subTitle?: string;
+  chartType?: string;
 }
+
+const CHART_TYPE_LABELS: Record<string, string> = {
+  kpi: "KPI Chart",
+  bar: "Bar Chart",
+  stacked: "Stacked Column Chart",
+  line: "Line Chart",
+  pie: "Pie Chart",
+  donut: "Donut Chart",
+  area: "Area Chart",
+  heatmap: "Heat Map",
+  radar: "Radar Chart",
+  composed: "Composed Chart",
+  treemap: "Treemap",
+  cumulative: "Cumulative Line",
+};
+
+const SINGLE_VALUE_CHART_TYPES = new Set(["kpi", "pie", "donut"]);
+const SINGLE_LABEL_CHART_TYPES = new Set(["stacked"]);
+
+const formatChartBoxLabel = (box: ChartBoxApiRow, fallback: string): string => {
+  const title = box.title || fallback;
+  const key = (box.chartType || "").trim().toLowerCase();
+  const typeLabel = CHART_TYPE_LABELS[key] || (key ? box.chartType : "");
+  return typeLabel ? `${title} (${typeLabel})` : title;
+};
 
 interface DynamicValueApiField {
   id?: number | null;
@@ -344,11 +370,48 @@ export default function DataEntryDynamicUpdatePage() {
     });
   }, [chartBoxSearch, chartBoxes]);
 
-  const selectedChartBoxLabel = useMemo(() => {
-    if (!form.chartBoxId) return "";
-    const found = chartBoxes.find((box) => String(box.id) === form.chartBoxId);
-    return found ? found.title || "Untitled Chart Box" : "";
+  const selectedChartBox = useMemo(() => {
+    if (!form.chartBoxId) return undefined;
+    return chartBoxes.find((box) => String(box.id) === form.chartBoxId);
   }, [form.chartBoxId, chartBoxes]);
+
+  const selectedChartBoxLabel = useMemo(() => {
+    if (!selectedChartBox) return "";
+    return formatChartBoxLabel(selectedChartBox, "Untitled Chart Box");
+  }, [selectedChartBox]);
+
+  const restrictSingleValue = useMemo(() => {
+    const type = (selectedChartBox?.chartType || "").trim().toLowerCase();
+    return SINGLE_VALUE_CHART_TYPES.has(type);
+  }, [selectedChartBox]);
+
+  const restrictSingleLabel = useMemo(() => {
+    const type = (selectedChartBox?.chartType || "").trim().toLowerCase();
+    return SINGLE_LABEL_CHART_TYPES.has(type);
+  }, [selectedChartBox]);
+
+  useEffect(() => {
+    if (!restrictSingleValue) return;
+    setForm((prev) => {
+      let changed = false;
+      const labels = prev.labels.map((group) => {
+        if (group.values.length > 1) {
+          changed = true;
+          return { ...group, values: group.values.slice(0, 1) };
+        }
+        return group;
+      });
+      return changed ? { ...prev, labels } : prev;
+    });
+  }, [restrictSingleValue]);
+
+  useEffect(() => {
+    if (!restrictSingleLabel) return;
+    setForm((prev) => {
+      if (prev.labels.length <= 1) return prev;
+      return { ...prev, labels: prev.labels.slice(0, 1) };
+    });
+  }, [restrictSingleLabel]);
 
   const handleAddLabelGroup = () => {
     setForm((prev) => ({
@@ -747,7 +810,7 @@ export default function DataEntryDynamicUpdatePage() {
                               borderBottom: "1px solid var(--color-border)",
                             }}
                           >
-                            {box.title || t("Untitled Chart Box")}
+                            {formatChartBoxLabel(box, t("Untitled Chart Box"))}
                           </button>
                         ))}
                       </div>
@@ -802,19 +865,24 @@ export default function DataEntryDynamicUpdatePage() {
                     >
                       {t("Labels")}
                     </label>
-                    <button
-                      type="button"
-                      onClick={handleAddLabelGroup}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
-                      style={{ backgroundColor: "var(--color-primary)" }}
-                    >
-                      <FiPlus size={12} />
-                      {t("Add Label")}
-                    </button>
+                    {!restrictSingleLabel && (
+                      <button
+                        type="button"
+                        onClick={handleAddLabelGroup}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
+                        style={{ backgroundColor: "var(--color-primary)" }}
+                      >
+                        <FiPlus size={12} />
+                        {t("Add Label")}
+                      </button>
+                    )}
                   </div>
 
                   <div className="space-y-4">
-                    {form.labels.map((group, labelIndex) => (
+                    {(restrictSingleLabel
+                      ? form.labels.slice(0, 1)
+                      : form.labels
+                    ).map((group, labelIndex) => (
                       <div
                         key={labelIndex}
                         className="rounded-xl border p-4 space-y-3"
@@ -872,23 +940,28 @@ export default function DataEntryDynamicUpdatePage() {
                           >
                             {t("Values")}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => handleAddValueField(labelIndex)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border"
-                            style={{
-                              borderColor: "var(--color-border)",
-                              color: "var(--color-primary)",
-                              backgroundColor: "var(--color-surface)",
-                            }}
-                          >
-                            <FiPlus size={11} />
-                            {t("Add Field")}
-                          </button>
+                          {!restrictSingleValue && (
+                            <button
+                              type="button"
+                              onClick={() => handleAddValueField(labelIndex)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border"
+                              style={{
+                                borderColor: "var(--color-border)",
+                                color: "var(--color-primary)",
+                                backgroundColor: "var(--color-surface)",
+                              }}
+                            >
+                              <FiPlus size={11} />
+                              {t("Add Field")}
+                            </button>
+                          )}
                         </div>
 
                         <div className="space-y-3">
-                          {group.values.map((field, valueIndex) => (
+                          {(restrictSingleValue
+                            ? group.values.slice(0, 1)
+                            : group.values
+                          ).map((field, valueIndex) => (
                             <div
                               key={valueIndex}
                               className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-end"

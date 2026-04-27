@@ -16,8 +16,8 @@ interface ChartPanelProps {
   chartId: string;
 }
 
-const LIGHT_COLORS = ['#476EAE', '#48B3AF', '#A7E399', '#F6FF99', '#6B8FCC', '#68C5C2'];
-const DARK_COLORS = ['#1DCD9F', '#169976', '#22D4A8', '#0FB07E', '#34E0B2', '#0C8A5F'];
+const LIGHT_COLORS = ['#2563EB', '#EA580C', '#16A34A', '#9333EA', '#DC2626', '#0891B2', '#CA8A04', '#DB2777'];
+const DARK_COLORS = ['#60A5FA', '#FB923C', '#34D399', '#C084FC', '#F87171', '#22D3EE', '#FBBF24', '#F472B6'];
 
 export default function ChartPanel({ title, data, chartType, chartId }: ChartPanelProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('chart');

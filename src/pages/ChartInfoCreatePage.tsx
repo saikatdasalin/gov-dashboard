@@ -17,7 +17,9 @@ interface FormState {
 }
 
 const CHART_TYPE_OPTIONS = [
+  { value: "kpi", label: "KPI Chart" },
   { value: "bar", label: "Bar Chart" },
+  { value: "stacked", label: "Stacked Column Chart" },
   { value: "line", label: "Line Chart" },
   { value: "pie", label: "Pie Chart" },
   { value: "donut", label: "Donut Chart" },
@@ -53,10 +55,7 @@ const TAB_LABEL_BY_TAB: Record<DatasetTabKey, string> = {
   highlights: "Bangladesh Highlights",
 };
 
-const TAB_BY_ENUM: Record<
-  ChartTabEnum,
-  DatasetTabKey
-> = {
+const TAB_BY_ENUM: Record<ChartTabEnum, DatasetTabKey> = {
   INFORMATION: "information",
   HEALTH: "health",
   BUSINESS: "business",
@@ -108,7 +107,11 @@ export default function ChartInfoCreatePage() {
   const selectedTabLabel = TAB_LABEL_BY_TAB[staticTabKey];
 
   const handleSubmit = async () => {
-    if (!form.title.trim() || !form.subTitle.trim() || !form.dataSource.trim()) {
+    if (
+      !form.title.trim() ||
+      !form.subTitle.trim() ||
+      !form.dataSource.trim()
+    ) {
       showAppToast({
         message: "Title, subtitle, and data source are required.",
         type: "error",
@@ -151,11 +154,17 @@ export default function ChartInfoCreatePage() {
         throw new Error(errorText || `Request failed (${response.status})`);
       }
 
-      showAppToast({ message: "Chart info added successfully.", type: "success" });
+      showAppToast({
+        message: "Chart info added successfully.",
+        type: "success",
+      });
       navigate(`/dataset?tab=${staticTabKey}&view=meta`);
     } catch (error) {
       showAppToast({
-        message: error instanceof Error ? error.message : "Failed to create chart info.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to create chart info.",
         type: "error",
       });
     } finally {
@@ -178,7 +187,9 @@ export default function ChartInfoCreatePage() {
             backgroundColor: "var(--color-surface)",
           }}
         >
-          <FiArrowLeft size={14} />{t("Back")}</button>
+          <FiArrowLeft size={14} />
+          {t("Back")}
+        </button>
 
         <div
           className="rounded-2xl border shadow-sm overflow-hidden"
@@ -196,18 +207,34 @@ export default function ChartInfoCreatePage() {
                 : "linear-gradient(135deg, rgba(71,110,174,0.1), rgba(72,179,175,0.08))",
             }}
           >
-            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-primary)" }}>{t("Add Chart Info")}</p>
-            <h1 className="text-xl font-bold mt-1" style={{ color: "var(--color-text)" }}>
+            <p
+              className="text-xs font-semibold uppercase tracking-wide"
+              style={{ color: "var(--color-primary)" }}
+            >
+              {t("Add Chart Info")}
+            </p>
+            <h1
+              className="text-xl font-bold mt-1"
+              style={{ color: "var(--color-text)" }}
+            >
               Create Chart Box Info
             </h1>
-            <p className="text-sm mt-1" style={{ color: "var(--color-text-secondary)" }}>
+            <p
+              className="text-sm mt-1"
+              style={{ color: "var(--color-text-secondary)" }}
+            >
               Selected Tab: {selectedTabLabel} ({staticTabEnum})
             </p>
           </div>
 
           <div className="px-6 py-5 space-y-4">
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Chart Type")}</label>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                {t("Chart Type")}
+              </label>
               <select
                 value={form.chartType}
                 onChange={(e) =>
@@ -229,7 +256,12 @@ export default function ChartInfoCreatePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Title")}</label>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                {t("Title")}
+              </label>
               <input
                 type="text"
                 value={form.title}
@@ -246,7 +278,10 @@ export default function ChartInfoCreatePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
                 Subtitle
               </label>
               <input
@@ -265,7 +300,12 @@ export default function ChartInfoCreatePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Note")}</label>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                {t("Note")}
+              </label>
               <textarea
                 value={form.note}
                 onChange={(e) =>
@@ -282,7 +322,12 @@ export default function ChartInfoCreatePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{t("Data Source")}</label>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                {t("Data Source")}
+              </label>
               <input
                 type="text"
                 value={form.dataSource}
@@ -297,8 +342,6 @@ export default function ChartInfoCreatePage() {
                 }}
               />
             </div>
-
-
           </div>
 
           <div
