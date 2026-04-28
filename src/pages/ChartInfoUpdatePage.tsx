@@ -281,7 +281,7 @@ export default function ChartInfoUpdatePage() {
           }}
         >
           <div
-            className="px-6 py-5 border-b"
+            className="px-3 sm:px-4 md:px-6 py-4 sm:py-5 border-b"
             style={{
               borderColor: "var(--color-border)",
               background: isDark
@@ -305,14 +305,14 @@ export default function ChartInfoUpdatePage() {
 
           {loading ? (
             <div
-              className="px-6 py-8 text-sm"
+              className="px-3 sm:px-4 md:px-6 py-8 text-sm"
               style={{ color: "var(--color-text-secondary)" }}
             >
               Loading chart info...
             </div>
           ) : (
             <>
-              <div className="px-6 py-5 space-y-4">
+              <div className="px-3 sm:px-4 md:px-6 py-4 sm:py-5 space-y-4">
                 <div>
                   <label
                     className="block text-xs font-medium mb-1.5"
@@ -436,7 +436,7 @@ export default function ChartInfoUpdatePage() {
               </div>
 
               <div
-                className="px-6 py-4 border-t flex justify-end"
+                className="px-3 sm:px-4 md:px-6 py-4 border-t flex flex-wrap justify-end gap-2"
                 style={{ borderColor: "var(--color-border)" }}
               >
                 <button

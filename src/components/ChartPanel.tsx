@@ -44,7 +44,7 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
   const renderChart = () => {
     if (chartType === 'line') {
       return (
-        <ResponsiveContainer width="100%" height={320}>
+        <ResponsiveContainer width="100%" height={280} minHeight={240}>
           <LineChart data={data} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
             <XAxis dataKey="name" tick={{ fill: textColor, fontSize: 11 }} angle={-30} textAnchor="end" height={60} />
@@ -72,7 +72,7 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
 
     if (chartType === 'bar') {
       return (
-        <ResponsiveContainer width="100%" height={320}>
+        <ResponsiveContainer width="100%" height={280} minHeight={240}>
           <BarChart data={data} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
             <XAxis dataKey="name" tick={{ fill: textColor, fontSize: 11 }} angle={-30} textAnchor="end" height={60} />
@@ -97,19 +97,19 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
 
     if (chartType === 'pie') {
       return (
-        <ResponsiveContainer width="100%" height={320}>
+        <ResponsiveContainer width="100%" height={280} minHeight={240}>
           <PieChart>
             <Pie
               data={data}
               cx="50%"
               cy="50%"
-              outerRadius={120}
-              innerRadius={60}
+              outerRadius="80%"
+              innerRadius="40%"
               fill={colors[0]}
               dataKey="value"
               nameKey="name"
               label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-              labelLine={true}
+              labelLine={false}
             >
               {data.map((_entry, index) => (
                 <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
@@ -133,7 +133,7 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
     if (chartType === 'heatmap') {
       const maxVal = Math.max(...data.map((d) => d.value), 1);
       return (
-        <div className="grid grid-cols-4 gap-2 p-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-3 sm:p-4">
           {data.map((item, idx) => {
             const intensity = item.value / maxVal;
             const bgColor = isDark
@@ -162,17 +162,17 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
   };
 
   const renderTable = () => (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className="overflow-x-auto -mx-2 sm:mx-0">
+      <table className="w-full text-xs sm:text-sm min-w-[480px]">
         <thead>
           <tr style={{ borderBottom: `2px solid var(--color-primary)` }}>
-            <th className="text-left py-3 px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Name')}</th>
-            <th className="text-right py-3 px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Value')}</th>
+            <th className="text-left py-2.5 px-3 sm:py-3 sm:px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Name')}</th>
+            <th className="text-right py-2.5 px-3 sm:py-3 sm:px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Value')}</th>
             {data[0]?.value2 !== undefined && (
-              <th className="text-right py-3 px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Value 2')}</th>
+              <th className="text-right py-2.5 px-3 sm:py-3 sm:px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Value 2')}</th>
             )}
             {data[0]?.value3 !== undefined && (
-              <th className="text-right py-3 px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Value 3')}</th>
+              <th className="text-right py-2.5 px-3 sm:py-3 sm:px-4 font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Value 3')}</th>
             )}
           </tr>
         </thead>
@@ -186,13 +186,13 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
                 borderBottom: `1px solid var(--color-border)`,
               }}
             >
-              <td className="py-2.5 px-4" style={{ color: 'var(--color-text)' }}>{row.name}</td>
-              <td className="py-2.5 px-4 text-right font-medium" style={{ color: 'var(--color-text)' }}>{row.value.toLocaleString()}</td>
+              <td className="py-2 px-3 sm:py-2.5 sm:px-4" style={{ color: 'var(--color-text)' }}>{row.name}</td>
+              <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right font-medium" style={{ color: 'var(--color-text)' }}>{row.value.toLocaleString()}</td>
               {row.value2 !== undefined && (
-                <td className="py-2.5 px-4 text-right font-medium" style={{ color: 'var(--color-text)' }}>{row.value2.toLocaleString()}</td>
+                <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right font-medium" style={{ color: 'var(--color-text)' }}>{row.value2.toLocaleString()}</td>
               )}
               {row.value3 !== undefined && (
-                <td className="py-2.5 px-4 text-right font-medium" style={{ color: 'var(--color-text)' }}>{row.value3.toLocaleString()}</td>
+                <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right font-medium" style={{ color: 'var(--color-text)' }}>{row.value3.toLocaleString()}</td>
               )}
             </tr>
           ))}
@@ -211,9 +211,9 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
       }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'var(--color-border)' }}>
-        <h3 className="font-semibold text-base" style={{ color: 'var(--color-text)' }}>{t(title)}</h3>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3 sm:py-4 border-b" style={{ borderColor: 'var(--color-border)' }}>
+        <h3 className="font-semibold text-sm sm:text-base min-w-0 flex-1 truncate" style={{ color: 'var(--color-text)' }} title={t(title)}>{t(title)}</h3>
+        <div className="flex items-center gap-2 shrink-0">
           {/* View Mode Toggle */}
           <div className="flex rounded-lg overflow-hidden border" style={{ borderColor: 'var(--color-border)' }}>
             <button
@@ -287,7 +287,7 @@ export default function ChartPanel({ title, data, chartType, chartId }: ChartPan
       </div>
 
       {/* Content */}
-      <div id={chartId} className="p-4">
+      <div id={chartId} className="p-2 sm:p-4">
         {viewMode === 'chart' ? renderChart() : renderTable()}
       </div>
     </div>

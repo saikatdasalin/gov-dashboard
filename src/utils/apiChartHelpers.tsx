@@ -275,7 +275,7 @@ export function renderApiChart(
     return (
       <ResponsiveContainer width="100%" height={280}>
         <PieChart>
-          <Pie data={pieData} dataKey="value" nameKey="name" outerRadius={95} label={pieLabel} labelLine={{ stroke: textColor }}>
+          <Pie data={pieData} dataKey="value" nameKey="name" outerRadius="75%" label={pieLabel} labelLine={{ stroke: textColor }}>
             {pieData.map((row, i) => (
               <Cell key={`${row.name}-${i}`} fill={PIE_PALETTE[i % PIE_PALETTE.length]} />
             ))}
@@ -300,8 +300,8 @@ export function renderApiChart(
             data={donutData}
             dataKey="value"
             nameKey="name"
-            innerRadius={55}
-            outerRadius={95}
+            innerRadius="45%"
+            outerRadius="75%"
             label={{ fill: textColor }}
             paddingAngle={3}
           >
@@ -325,7 +325,7 @@ export function renderApiChart(
     }));
     return (
       <ResponsiveContainer width="100%" height={300}>
-        <RadarChart data={radarData} outerRadius={100}>
+        <RadarChart data={radarData} outerRadius="80%">
           <PolarGrid stroke={gridColor} />
           <PolarAngleAxis dataKey="subject" tick={{ fill: textColor, fontSize: 10 }} />
           <PolarRadiusAxis tick={{ fill: textColor, fontSize: 9 }} />
@@ -394,7 +394,7 @@ export function renderApiChart(
         <div className="text-sm mb-2" style={{ color: "var(--color-text)" }}>
           Region-level heatmap (value intensity)
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
           {data.map((row, idx) => {
             const region = row.region ?? row.label ?? "Region";
             const val = Number(row.value1 ?? row.value2 ?? row.value3 ?? 0);

@@ -144,7 +144,7 @@ function AppContent() {
       >
         {/* Header */}
         <header
-          className="sticky top-0 z-20 px-6 py-4 border-b backdrop-blur-md"
+          className="sticky top-0 z-20 px-3 sm:px-4 md:px-6 py-3 md:py-4 border-b backdrop-blur-md"
           style={{
             backgroundColor: isDark
               ? "rgba(0,0,0,0.8)"
@@ -152,8 +152,8 @@ function AppContent() {
             borderColor: "var(--color-border)",
           }}
         >
-          <div className="flex items-center justify-between gap-3">
-            <div className="ml-12 lg:ml-0 flex-1">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <div className="ml-12 lg:ml-0 flex-1 min-w-0">
               {activeMenu === "dashboard" && !isFormPage ? (
                 <div ref={searchWrapperRef} className="relative w-full max-w-xl">
                   <FiSearch
@@ -245,9 +245,9 @@ function AppContent() {
                   )}
                 </div>
               ) : (
-                <div>
+                <div className="min-w-0">
                   <h1
-                    className="text-xl font-bold"
+                    className="text-base sm:text-lg md:text-xl font-bold truncate"
                     style={{ color: "var(--color-text)" }}
                   >
                     {isChartInfoCreatePage
@@ -261,7 +261,7 @@ function AppContent() {
                             : t("Dataset Management")}
                   </h1>
                   <p
-                    className="text-xs mt-0.5"
+                    className="text-[11px] sm:text-xs mt-0.5 line-clamp-1"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     {isDataEntryFormPage
@@ -273,9 +273,9 @@ function AppContent() {
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <div
-                className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium"
+                className="hidden md:flex items-center gap-2 px-3 lg:px-4 py-2 rounded-xl text-xs font-medium"
                 style={{
                   background: isDark
                     ? "linear-gradient(135deg, rgba(29,205,159,0.15), rgba(22,153,118,0.15))"
@@ -292,7 +292,7 @@ function AppContent() {
               <LanguageSwitcher />
               <button
                 onClick={toggleTheme}
-                className="w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-200"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all duration-200"
                 style={{
                   backgroundColor: "var(--color-surface)",
                   borderColor: "var(--color-border)",
@@ -310,7 +310,7 @@ function AppContent() {
         </header>
 
         {/* Page Content */}
-        <div className="p-6">
+        <div className="p-3 sm:p-4 md:p-6">
           {isChartInfoCreatePage ? (
             <ChartInfoCreatePage />
           ) : isChartInfoUpdatePage ? (

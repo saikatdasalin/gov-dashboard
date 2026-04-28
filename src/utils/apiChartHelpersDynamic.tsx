@@ -555,17 +555,17 @@ export function renderApiChartDynamic(
             }}
           >
             <div
-              className="rounded-[11px] px-3 py-3 h-full flex flex-col justify-between gap-2"
+              className="rounded-[11px] px-3 py-2 flex items-center gap-2"
               style={{ backgroundColor: "var(--color-surface)" }}
             >
-              <p
-                className="text-[11px] font-semibold uppercase tracking-[0.06em] truncate"
-                style={{ color: "var(--color-text-secondary)" }}
-                title={card.label}
-              >
-                {card.label}
-              </p>
-              <div>
+              <div className="basis-2/3 min-w-0">
+                <p
+                  className="text-[11px] font-semibold uppercase tracking-[0.06em] truncate"
+                  style={{ color: "var(--color-text-secondary)" }}
+                  title={card.label}
+                >
+                  {card.label}
+                </p>
                 <p
                   className="text-[10px] font-medium truncate"
                   style={{ color: tabColorMuted }}
@@ -573,13 +573,14 @@ export function renderApiChartDynamic(
                 >
                   {card.columnName}
                 </p>
-                <p
-                  className="text-lg font-bold whitespace-nowrap"
-                  style={{ color: textColor }}
-                >
-                  {card.value.toLocaleString()}
-                </p>
               </div>
+              <p
+                className="basis-1/3 text-base font-bold text-right whitespace-nowrap truncate"
+                style={{ color: textColor }}
+                title={card.value.toLocaleString()}
+              >
+                {card.value.toLocaleString()}
+              </p>
             </div>
           </div>
         ))}
@@ -609,7 +610,7 @@ export function renderApiChartDynamic(
             data={pieData}
             dataKey="value"
             nameKey="name"
-            outerRadius={95}
+            outerRadius="75%"
             label={pieLabel}
             labelLine={{ stroke: textColor }}
           >
@@ -643,8 +644,8 @@ export function renderApiChartDynamic(
             data={donutData}
             dataKey="value"
             nameKey="name"
-            innerRadius={55}
-            outerRadius={95}
+            innerRadius="45%"
+            outerRadius="75%"
             label={{ fill: textColor }}
             paddingAngle={3}
           >
@@ -675,7 +676,7 @@ export function renderApiChartDynamic(
     });
     return (
       <ResponsiveContainer width="100%" height={300}>
-        <RadarChart data={radarData} outerRadius={100}>
+        <RadarChart data={radarData} outerRadius="80%">
           <PolarGrid stroke={gridColor} />
           <PolarAngleAxis
             dataKey="subject"
@@ -755,7 +756,7 @@ export function renderApiChartDynamic(
         <div className="text-sm mb-2" style={{ color: "var(--color-text)" }}>
           Column-level heatmap (value intensity)
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
           {cells.map((cell, idx) => {
             const intensity = Math.min(cell.value / maxValue, 1);
             return (

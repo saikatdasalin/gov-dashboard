@@ -31,6 +31,7 @@ const CHART_TYPE_LABELS: Record<string, string> = {
   composed: "Composed Chart",
   treemap: "Treemap",
   cumulative: "Cumulative Line",
+  stacked: "Stacked Column Chart",
 };
 
 type PageSizeOption = "10" | "30" | "50" | "all";
@@ -149,7 +150,7 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
 
   return (
     <div
-      className="rounded-2xl border p-4 mb-6"
+      className="rounded-2xl border p-3 sm:p-4 mb-4 sm:mb-6"
       style={{
         backgroundColor: "var(--color-surface)",
         borderColor: "var(--color-border)",
@@ -201,7 +202,7 @@ export default function ChartMetaManager({ tab }: ChartMetaManagerProps) {
         className="overflow-x-auto rounded-xl border"
         style={{ borderColor: "var(--color-border)" }}
       >
-        <table className="w-full text-sm">
+        <table className="w-full text-xs sm:text-sm min-w-[640px]">
           <thead>
             <tr
               style={{

@@ -12,7 +12,7 @@ import {
   getDynamicRowsForDownload,
   ApiDynamicDataTable,
 } from "../../utils/apiChartHelpersDynamic";
-import KPIOverviewSection from "../KPIOverviewSection";
+import CategoryKPIBlock from "../CategoryKPIBlock";
 
 type ViewMode = "chart" | "table";
 
@@ -81,10 +81,6 @@ export default function BusinessTabContent({
 
   return (
     <div className="space-y-6">
-      {!apiLoading && !apiError && (
-        <KPIOverviewSection categories={apiCategories} />
-      )}
-
       {apiLoading && (
         <div className="rounded-xl border p-4" style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-surface-alt)" }}>
           <p style={{ color: "var(--color-text)" }}>Loading business ministry chart data from API...</p>
@@ -110,10 +106,14 @@ export default function BusinessTabContent({
           .map((category, catIndex) => {
             const catKey = category.category || "api-category";
             const catMode = viewByCategory[catKey] ?? "chart";
-            const nonKpiCharts = (category.charts || []).filter(
+            const allCharts = category.charts || [];
+            const kpiCharts = allCharts.filter(
+              (c) => safeLower(c.chartBoxInfo?.chartType) === "kpi",
+            );
+            const nonKpiCharts = allCharts.filter(
               (c) => safeLower(c.chartBoxInfo?.chartType) !== "kpi",
             );
-            if (nonKpiCharts.length === 0) return null;
+            if (nonKpiCharts.length === 0 && kpiCharts.length === 0) return null;
             return (
             <section key={catKey}>
               <div className="mb-4">
@@ -126,8 +126,9 @@ export default function BusinessTabContent({
                   <button onClick={() => { const allRows = category.charts.flatMap((c) => getDynamicRowsForDownload(c.data || [])); downloadRowsAsCSV(allRows, `business-${catKey}`); }} className="w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border transition-all duration-150" style={{ backgroundColor: "var(--color-surface-alt)", color: "var(--color-text)", borderColor: "var(--color-border)", borderRadius: "8px", padding: "0.6rem" }} title="Download CSV" aria-label="Download CSV"><FiDownload size={18} /></button>
                 </div>
               </div>
+              <CategoryKPIBlock charts={kpiCharts} />
               {catMode === "chart" ? (
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {nonKpiCharts.map((chart, chartIdx) => {
                   const chartTitle = chart.title || chart.chartBoxInfo?.title || `Chart ${chartIdx + 1}`;
                   const chartStyle = resolveChartStyle(chart, chartIdx);

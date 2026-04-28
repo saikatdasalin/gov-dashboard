@@ -381,7 +381,7 @@ export default function DataEntryCreatePage() {
           }}
         >
           <div
-            className="px-6 py-5 border-b"
+            className="px-3 sm:px-4 md:px-6 py-4 sm:py-5 border-b"
             style={{
               borderColor: "var(--color-border)",
               background: isDark
@@ -403,7 +403,7 @@ export default function DataEntryCreatePage() {
             </h1>
           </div>
 
-          <div className="px-6 py-5 space-y-4">
+          <div className="px-3 sm:px-4 md:px-6 py-4 sm:py-5 space-y-4">
             {loadError && (
               <p className="text-sm" style={{ color: "#ef4444" }}>
                 {loadError}
@@ -675,7 +675,7 @@ export default function DataEntryCreatePage() {
           </div>
 
           <div
-            className="px-6 py-4 border-t flex justify-end"
+            className="px-3 sm:px-4 md:px-6 py-4 border-t flex flex-wrap justify-end gap-2"
             style={{ borderColor: "var(--color-border)" }}
           >
             <button

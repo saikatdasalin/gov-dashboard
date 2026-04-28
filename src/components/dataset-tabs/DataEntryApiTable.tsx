@@ -295,7 +295,7 @@ export default function DataEntryApiTable({ tab }: DataEntryApiTableProps) {
         className="overflow-x-auto rounded-xl border"
         style={{ borderColor: "var(--color-border)" }}
       >
-        <table className="w-full text-sm">
+        <table className="w-full text-xs sm:text-sm min-w-[720px]">
           <thead>
             <tr
               style={{

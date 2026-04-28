@@ -18,7 +18,7 @@ export default function KPICard({ title, value, change, isPositive = true, icon:
     : 'linear-gradient(135deg, #476EAE, #48B3AF)';
 
   return (
-    <div className="relative pl-6 w-[86%]">
+    <div className="relative pl-5 sm:pl-6 w-full">
       <span
         aria-hidden
         className="absolute left-2 top-0 bottom-0 w-px"
@@ -40,7 +40,7 @@ export default function KPICard({ title, value, change, isPositive = true, icon:
           className="rounded-[11px] px-3 py-2"
           style={{ backgroundColor: 'var(--color-surface)' }}
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
             <p
               className="text-[11px] font-semibold uppercase tracking-[0.06em] truncate"

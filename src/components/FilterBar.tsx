@@ -32,13 +32,13 @@ export default function FilterBar({
   const { t } = useLanguage();
 
   return (
-    <div className="rounded-2xl p-4 mb-6 shadow-sm border"
+    <div className="rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6 shadow-sm border"
       style={{
         backgroundColor: 'var(--color-surface)',
         borderColor: 'var(--color-border)',
       }}>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 mr-2" style={{ color: 'var(--color-primary)' }}>
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 mr-1 sm:mr-2" style={{ color: 'var(--color-primary)' }}>
           <FiFilter size={18} />
           <span className="font-semibold text-sm">{t('Filters')}</span>
         </div>
@@ -47,7 +47,7 @@ export default function FilterBar({
         <div className="flex rounded-xl overflow-hidden border" style={{ borderColor: 'var(--color-border)' }}>
           <button
             onClick={() => { onFilterTypeChange('dataset'); setIsOpen(false); }}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-all"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-all"
             style={{
               backgroundColor: filterType === 'dataset' ? 'var(--color-primary)' : 'var(--color-surface)',
               color: filterType === 'dataset' ? '#ffffff' : 'var(--color-text)',
@@ -58,7 +58,7 @@ export default function FilterBar({
           </button>
           <button
             onClick={() => { onFilterTypeChange('timestamp'); setIsOpen(false); }}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-all"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-all"
             style={{
               backgroundColor: filterType === 'timestamp' ? 'var(--color-primary)' : 'var(--color-surface)',
               color: filterType === 'timestamp' ? '#ffffff' : 'var(--color-text)',
@@ -74,7 +74,7 @@ export default function FilterBar({
           <div className="relative">
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition-all"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all"
               style={{
                 borderColor: 'var(--color-primary)',
                 color: 'var(--color-primary)',
@@ -87,7 +87,7 @@ export default function FilterBar({
               </svg>
             </button>
             {isOpen && (
-              <div className="absolute top-full left-0 mt-1 z-50 min-w-48 rounded-xl shadow-xl border overflow-hidden"
+              <div className="absolute top-full left-0 mt-1 z-50 w-full min-w-[10rem] sm:min-w-48 max-h-72 overflow-y-auto rounded-xl shadow-xl border"
                 style={{
                   backgroundColor: 'var(--color-surface)',
                   borderColor: 'var(--color-border)',
@@ -112,12 +112,12 @@ export default function FilterBar({
 
         {/* Timestamp Dropdown */}
         {filterType === 'timestamp' && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {timestampOptions.map((opt) => (
               <button
                 key={opt}
                 onClick={() => onTimestampFilterChange(opt)}
-                className="px-4 py-2 rounded-xl text-sm font-medium border transition-all capitalize"
+                className="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all capitalize"
                 style={{
                   borderColor: timestampFilter === opt ? 'var(--color-primary)' : 'var(--color-border)',
                   backgroundColor: timestampFilter === opt ? 'var(--color-primary)' : 'var(--color-surface)',

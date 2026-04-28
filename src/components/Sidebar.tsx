@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiBarChart2,
   FiDatabase,
@@ -26,6 +26,21 @@ export default function Sidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const { t } = useLanguage();
 
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
   const menuItems = [
     { id: "dashboard" as const, label: t("Dashboard"), icon: FiBarChart2 },
     { id: "dataset" as const, label: t("Dataset"), icon: FiDatabase },
@@ -46,7 +61,7 @@ export default function Sidebar({
           />
           {!collapsed && (
             <p
-              className="text-[11px] leading-tight font-bold max-w-[132px]"
+              className="text-[11px] leading-tight font-bold flex-1 break-words"
               style={{ color: "var(--color-sidebar-text)" }}
             >
               {t("Ministry of Information and Broadcasting")}

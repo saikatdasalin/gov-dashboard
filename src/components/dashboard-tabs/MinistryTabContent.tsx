@@ -322,7 +322,7 @@ export default function MinistryTabContent({
                   </div>
                 </div>
                 {catMode === "chart" ? (
-                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {category.charts.map((chart, chartIdx) => {
                       const chartTitle =
                         chart.title ||
